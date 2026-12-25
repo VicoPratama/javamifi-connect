@@ -12,11 +12,25 @@
 |---|---|
 | ![Map](docs/screenshots/map.png) | ![Dashboard](docs/screenshots/admin.png) |
 
+## Assessment requirements
+
+| Requirement | Where it is met |
+|---|---|
+| Website and CMS | The store, and the CMS at `/admin` |
+| API connection | Live country data from an [external API](#external-api-country-data), and an [internal REST API](API_DOCUMENTATION.md) |
+| Payment gateway | [Midtrans Snap](#payments) in Sandbox, with a simulator when no key is set |
+| Automation with n8n | [Two workflows](#n8n-automation), for new orders and confirmed payments |
+| Modern frontend | Next.js, React and TypeScript |
+| Backend without Firebase | Next.js route handlers and a service layer, on PostgreSQL (Supabase) |
+| Structure and modules | [Architecture](#architecture), with diagrams and decisions in [ARCHITECTURE.md](ARCHITECTURE.md) |
+
 ## Quick start
 
 You need Node.js 22 or newer. Nothing else: no database, account or API key.
 
 ```bash
+git clone https://github.com/VicoPratama/javamifi-connect.git
+cd javamifi-connect
 npm install
 cp .env.example .env.local      # then set ADMIN_EMAIL and ADMIN_PASSWORD (10+ characters)
 npm run dev                     # http://localhost:3000

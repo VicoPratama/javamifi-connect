@@ -192,12 +192,14 @@ npm run build && npm run test:e2e # browser tests, need Google Chrome
 
 1. Set up Supabase as above. The embedded database does not work on Vercel.
 2. Import the repository in Vercel. The defaults for Next.js are correct.
-3. Add the environment variables, including `APP_URL`.
+3. Add the environment variables. `APP_URL` is only needed for a custom domain.
 4. Deploy, then set the Midtrans notification URL.
+
+`vercel.json` runs the functions in Sydney (`syd1`), next to the database. Change it if your Supabase project is in another region.
 
 ## Known limitations
 
-- Not yet run against live accounts: Supabase, Midtrans, REST Countries v5, the AI mode and Vercel. [TESTING.md](TESTING.md) says what was checked instead.
+- Not yet run against live services: Midtrans notifications, REST Countries v5, the AI mode and Vercel. [TESTING.md](TESTING.md) says what was checked instead.
 - eSIM delivery is simulated. The QR code on the tracking page is a labelled demo and installs nothing.
 - n8n runs after the response and retries for a few seconds. Later retries are manual.
 - The embedded database serves one process, for development only.

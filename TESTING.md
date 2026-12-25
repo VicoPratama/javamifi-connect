@@ -62,14 +62,20 @@ On a slow device the globe stops swaying and turns with simpler coastlines. It s
 
 The order, payment and automation services are also tested through `postgres.js`, the driver used for Supabase, and `npm run db:setup` was run twice over the same protocol.
 
+## Checked by hand on live accounts, 25 December 2026
+
+- **Supabase:** `db:setup`, `admin:create`, administrator sign-in, catalogue and orders.
+- **Midtrans Sandbox:** one card payment, from checkout to a paid order through the status API.
+- **n8n Cloud:** both workflows confirmed a real order, and refused a wrong secret and an invalid payload.
+
 ## Not tested
 
 These need accounts that were not available. The code exists, but nobody has seen it work against the real service.
 
 | Item | What was checked instead |
 |---|---|
-| Midtrans Sandbox payment | Request format against a stub, signed notifications made with a test key |
-| Supabase project, Auth, Storage and `admin:create` | Same SQL and driver against embedded PostgreSQL |
+| Midtrans notifications sent by Midtrans itself | Signed notifications made with a test key, and the signature on a real Sandbox status reply |
+| Supabase Storage uploads | Uploads with the embedded database |
 | REST Countries v5 with a key | Its outage path. Live data came from countries.dev |
 | AI mode of the assistant | The rule-based mode and fallback |
 | Email from n8n | Off by default, and reported as skipped |

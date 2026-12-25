@@ -67,6 +67,8 @@ The order, payment and automation services are also tested through `postgres.js`
 - **Supabase:** `db:setup`, `admin:create`, administrator sign-in, catalogue and orders.
 - **Midtrans Sandbox:** one card payment, from checkout to a paid order through the status API.
 - **n8n Cloud:** both workflows confirmed a real order, and refused a wrong secret and an invalid payload.
+- **Vercel, with everything connected:** one card payment on the live site. The Midtrans notification marked the order as paid, and both n8n workflows confirmed it on the first attempt. The simulator, a forged notification and the admin API without a login were refused.
+- **Speed on Vercel:** about 100 page requests from Indonesia took 0.3 to 1.1 seconds. One request to the homepage timed out after 30 seconds. It did not happen again, and the cause is not known.
 
 ## Not tested
 
@@ -74,12 +76,11 @@ These need accounts that were not available. The code exists, but nobody has see
 
 | Item | What was checked instead |
 |---|---|
-| Midtrans notifications sent by Midtrans itself | Signed notifications made with a test key, and the signature on a real Sandbox status reply |
+| Customer sign-up on Supabase | Sign-up with the embedded database |
 | Supabase Storage uploads | Uploads with the embedded database |
 | REST Countries v5 with a key | Its outage path. Live data came from countries.dev |
 | AI mode of the assistant | The rule-based mode and fallback |
 | Email from n8n | Off by default, and reported as skipped |
-| Vercel deployment | Local production build |
 | Safari, Firefox and physical phones | Chrome with phone emulation |
 
 Automated accessibility checks do not replace a test with a screen reader.

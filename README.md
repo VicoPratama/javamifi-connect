@@ -4,6 +4,8 @@
 
 > **Demonstration project** built for a technical assessment. Plans, prices, networks, stock and quotes are sample data, not JavaMifi's real offer. See [Demo disclosure](#demo-disclosure).
 
+**Live demo:** [javamifi-connect.vercel.app](https://javamifi-connect.vercel.app). No account is needed to buy. Payment runs in Midtrans Sandbox, so use the test card `4811 1111 1111 1114`, any future date, CVV `123` and OTP `112233`. No real money moves.
+
 ![Homepage](docs/screenshots/home.png)
 
 | Map, dark theme | CMS |
@@ -199,7 +201,8 @@ npm run build && npm run test:e2e # browser tests, need Google Chrome
 
 ## Known limitations
 
-- Not yet run against live services: Midtrans notifications, REST Countries v5, the AI mode and Vercel. [TESTING.md](TESTING.md) says what was checked instead.
+- Not yet run against live services: REST Countries v5 and the AI mode. [TESTING.md](TESTING.md) says what was checked instead.
+- On the live demo, visitors cannot create customer accounts. Supabase asks for email confirmation, and its built-in email service only writes to members of the project team. Checkout and order tracking work without an account. An SMTP service, or switching off **Confirm email**, removes the limit.
 - eSIM delivery is simulated. The QR code on the tracking page is a labelled demo and installs nothing.
 - n8n runs after the response and retries for a few seconds. Later retries are manual.
 - The embedded database serves one process, for development only.

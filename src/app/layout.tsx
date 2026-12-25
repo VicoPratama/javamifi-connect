@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
-import { themeScript } from "@/components/layout/theme-script";
+import { ThemeScript } from "@/components/layout/theme-script";
 import { appUrl } from "@/config/env";
 import "./globals.css";
 
@@ -21,9 +21,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${jakarta.variable} ${instrument.variable}`}>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${jakarta.variable} ${instrument.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <ThemeScript />
         {children}
         <Toaster position="bottom-right" toastOptions={{ style: { background: "var(--surface)", color: "var(--fg)", border: "1px solid var(--line-strong)", fontFamily: "var(--font-sans)" } }} />
       </body>

@@ -23,7 +23,7 @@ E2E_N8N_URL=http://localhost:5678/webhook E2E_N8N_SECRET=your-secret npm run tes
 |---|---|
 | ESLint, TypeScript, production build | Pass |
 | Unit and database tests | 62 passed |
-| Browser tests, with the n8n stand-in | 67 passed |
+| Browser tests, with the n8n stand-in | 68 passed |
 | Browser tests with a real local n8n 2.14.2 | 61 passed earlier the same day, before the map, photo, assistant form, rupiah and redesign changes |
 
 ## Map performance

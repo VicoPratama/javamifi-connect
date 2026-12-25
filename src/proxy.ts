@@ -1,8 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+import { env } from "@/config/env";
 
 /**
  * Refreshes Supabase session cookies and sends signed-out visitors away from /admin early.
@@ -12,6 +10,8 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
   let signedIn = request.cookies.has("jm_session");
 
+  // Through the validated settings, not process.env: the build would settle this check with the values it saw.
+  const url = env.NEXT_PUBLIC_SUPABASE_URL, key = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (url && key) {
     const supabase = createServerClient(url, key, {
       cookies: {

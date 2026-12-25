@@ -173,3 +173,12 @@ test("a question typed on the homepage reaches the assistant", async ({ page }) 
   await expect(page).toHaveURL(/travel-assistant\?q=/);
   await expect(page.getByRole("textbox").first()).toHaveValue("Japan for 7 days, maps");
 });
+test("a missing product keeps the dark theme", async ({ page, problems }) => {
+  await page.addInitScript(() => localStorage.setItem("jm-theme", "dark"));
+  for (const path of ["/", "/products/not-a-plan"]) {
+    await open(page, path);
+    await expect(page.locator("html")).toHaveClass(/(^| )dark( |$)/);
+  }
+  // The missing page itself answers 404, which the browser logs. Nothing else may appear.
+  expect(problems.splice(0).filter((p) => !(p.includes("404") && p.includes("/products/not-a-plan")))).toEqual([]);
+});

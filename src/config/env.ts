@@ -14,6 +14,8 @@ const schema = z.object({
   ADMIN_PASSWORD: optional,
   REST_COUNTRIES_API_KEY: optional,
   MIDTRANS_SERVER_KEY: optional,
+  /** Signs notifications. Separate from the server key since 28 October 2026. */
+  MIDTRANS_SIGNATURE_KEY: optional,
   NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: optional,
   MIDTRANS_IS_PRODUCTION: optional,
   FX_USD_IDR_FALLBACK: z.coerce.number().positive().catch(16000),

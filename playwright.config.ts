@@ -31,9 +31,9 @@ export default defineConfig({
     { name: "integrations", testMatch: /integrations\.spec\.ts/, dependencies: ["setup"] },
   ],
   webServer: [
-    web(3100, { MIDTRANS_SERVER_KEY: "", N8N_WEBHOOK_URL: run.n8nUrl, COUNTRIES_API_DISABLED: "" }),
+    web(3100, { MIDTRANS_SERVER_KEY: "", MIDTRANS_SIGNATURE_KEY: "", N8N_WEBHOOK_URL: run.n8nUrl, COUNTRIES_API_DISABLED: "" }),
     // Second store with every integration broken on purpose.
-    web(Number(new URL(DEGRADED).port), { MIDTRANS_SERVER_KEY: run.midtransKey, N8N_WEBHOOK_URL: "http://127.0.0.1:4598/webhook", COUNTRIES_API_DISABLED: "true" }),
+    web(Number(new URL(DEGRADED).port), { MIDTRANS_SERVER_KEY: run.midtransKey, MIDTRANS_SIGNATURE_KEY: run.midtransSignatureKey, N8N_WEBHOOK_URL: "http://127.0.0.1:4598/webhook", COUNTRIES_API_DISABLED: "true" }),
     ...(usesN8nStub ? [{ command: "node tests/helpers/n8n-stub.mjs", url: "http://127.0.0.1:4599/healthz", env: { N8N_WEBHOOK_SECRET: run.n8nSecret } }] : []),
   ],
 });

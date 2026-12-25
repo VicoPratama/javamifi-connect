@@ -54,7 +54,7 @@ Returns `201` with `reference` and `token`. The same `idempotencyKey` returns th
 | `POST /payments/mock` | Simulator only: `{ reference, token, outcome }` with `success`, `pending`, `decline` or `expire` |
 | `POST /payments/webhook` | Midtrans notification |
 
-The webhook checks `SHA512(order_id + status_code + gross_amount + server key)`, then the amount. It returns `outcome`: `applied`, `duplicate` or `ignored`. A bad signature gets 403 and changes nothing.
+The webhook checks `SHA512(order_id + status_code + gross_amount + signature secret key)`, then the amount. It returns `outcome`: `applied`, `duplicate` or `ignored`. A bad signature gets 403 and changes nothing.
 
 ## Accounts
 

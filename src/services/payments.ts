@@ -107,7 +107,8 @@ async function reject(provider: string, ref: string, status: string, detail: str
 
 export async function handleMidtransNotification(n: MidtransNotification) {
   if (!env.MIDTRANS_SERVER_KEY) throw new ApiError(503, "MIDTRANS_NOT_CONFIGURED", "Midtrans is not configured.");
-  if (!verifySignature(n, env.MIDTRANS_SERVER_KEY)) {
+  // Older Midtrans accounts use the same value for both keys.
+  if (!verifySignature(n, env.MIDTRANS_SIGNATURE_KEY ?? env.MIDTRANS_SERVER_KEY)) {
     // Not logged to the database: unauthenticated callers must not be able to fill it.
     throw new ApiError(403, "INVALID_SIGNATURE", "The notification signature is not valid.");
   }

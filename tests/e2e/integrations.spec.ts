@@ -50,9 +50,10 @@ test("Midtrans notification: signature, amount and duplicates", async ({ request
   const { data } = await (await context.get(`/api/admin/payments?search=${reference}`)).json();
   const payment = data.payments[0];
   const amount = `${payment.chargeAmount}.00`;
-  const notice = (gross = amount, key = run.midtransKey) => ({ order_id: payment.transactionRef, status_code: "200", gross_amount: gross, transaction_status: "settlement", transaction_id: "e2e", payment_type: "qris", signature_key: createHash("sha512").update(`${payment.transactionRef}200${gross}${key}`).digest("hex") });
+  const notice = (gross = amount, key = run.midtransSignatureKey) => ({ order_id: payment.transactionRef, status_code: "200", gross_amount: gross, transaction_status: "settlement", transaction_id: "e2e", payment_type: "qris", signature_key: createHash("sha512").update(`${payment.transactionRef}200${gross}${key}`).digest("hex") });
   const send = (body: unknown) => request.post(`${DEGRADED}/api/payments/webhook`, { data: body });
   expect((await send(notice(amount, "guess"))).status()).toBe(403);
+  expect((await send(notice(amount, run.midtransKey))).status()).toBe(403);
   expect((await send(notice("1.00"))).ok()).toBe(false);
   expect((await (await context.get(`/api/admin/payments?search=${reference}`)).json()).data.payments[0].status).toBe("pending");
   expect((await (await send(notice())).json()).data.outcome).toBe("applied");

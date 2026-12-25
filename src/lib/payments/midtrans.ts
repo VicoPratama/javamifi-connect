@@ -51,8 +51,8 @@ export async function createSnapTransaction(input: SnapInput): Promise<{ token: 
   const result = z.object({ token: z.string(), redirect_url: z.url() }).safeParse(await response.json().catch(() => null));
   if (!response.ok || !result.success) {
     console.error(`[midtrans] Snap transaction rejected with HTTP ${response.status}`);
-    throw new ApiError(502, "PAYMENT_GATEWAY_REJECTED", response.status === 401
-      ? "Midtrans rejected the server key. Check MIDTRANS_SERVER_KEY and the sandbox setting."
+    throw new ApiError(502, "PAYMENT_GATEWAY_REJECTED", response.status === 401 || response.status === 403
+      ? "Midtrans rejected the server key. Check MIDTRANS_SERVER_KEY, its Snap permission and the sandbox setting."
       : "The payment service could not start this transaction. Your order is saved, so you can retry payment.");
   }
   return { token: result.data.token, redirectUrl: result.data.redirect_url };
@@ -70,9 +70,9 @@ export const notificationSchema = z.object({
 });
 export type MidtransNotification = z.infer<typeof notificationSchema>;
 
-/** SHA-512(order_id + status_code + gross_amount + server key), compared in constant time. */
-export function verifySignature(n: Pick<MidtransNotification, "order_id" | "status_code" | "gross_amount" | "signature_key">, serverKey: string) {
-  const expected = Buffer.from(createHash("sha512").update(n.order_id + n.status_code + n.gross_amount + serverKey).digest("hex"));
+/** SHA-512(order_id + status_code + gross_amount + signature secret key), compared in constant time. */
+export function verifySignature(n: Pick<MidtransNotification, "order_id" | "status_code" | "gross_amount" | "signature_key">, secret: string) {
+  const expected = Buffer.from(createHash("sha512").update(n.order_id + n.status_code + n.gross_amount + secret).digest("hex"));
   const received = Buffer.from(n.signature_key.toLowerCase());
   return expected.length === received.length && timingSafeEqual(expected, received);
 }

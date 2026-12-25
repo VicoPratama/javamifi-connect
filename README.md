@@ -97,7 +97,7 @@ An order becomes paid only through a verified server-side status: a webhook with
 ### Midtrans Sandbox
 
 1. Create a Sandbox account at [dashboard.sandbox.midtrans.com](https://dashboard.sandbox.midtrans.com).
-2. Copy the Server Key from **Settings → Access Keys** to `MIDTRANS_SERVER_KEY`. Keep `MIDTRANS_IS_PRODUCTION=false`.
+2. In **Settings → Access Keys → General Credentials**, generate a Server Key with *Snap Checkout: Write* and *Core API: Read*. Copy it to `MIDTRANS_SERVER_KEY`, and the Signature Secret Key to `MIDTRANS_SIGNATURE_KEY`. Keep `MIDTRANS_IS_PRODUCTION=false`.
 3. On a public site, set the Payment Notification URL to `https://YOUR-DOMAIN/api/payments/webhook`.
 4. Restart. Checkout now opens the hosted Snap page.
 
@@ -173,7 +173,7 @@ There is no public way to become an administrator. Sign-ups are always customers
 | `APP_URL` | Production, for payment return links |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The CMS |
 | `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase and Vercel |
-| `MIDTRANS_SERVER_KEY`, `MIDTRANS_IS_PRODUCTION` | Real sandbox payments |
+| `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_KEY`, `MIDTRANS_IS_PRODUCTION` | Real sandbox payments |
 | `N8N_WEBHOOK_URL`, `N8N_WEBHOOK_SECRET` | Automation |
 | `REST_COUNTRIES_API_KEY`, `ANTHROPIC_API_KEY` | Optional upgrades |
 

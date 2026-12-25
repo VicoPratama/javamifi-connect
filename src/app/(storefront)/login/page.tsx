@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="page grid flex-1 items-center py-10 lg:py-16">
       <div className="grid overflow-hidden rounded-lg border bg-surface lg:grid-cols-2">
         <div className="relative isolate hidden flex-col justify-end p-10 text-white lg:flex">
-          <Media src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80" alt="Aircraft wing above the clouds" fill sizes="600px" className="object-cover" />
+          <Media src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80" alt="Aircraft wing above the clouds" fill sizes="900px" className="object-cover" />
         </div>
         <div className="mx-auto w-full max-w-md p-6 sm:p-10 lg:min-h-[34rem]">
           <h1 className="text-h-lg font-bold">Your account</h1>

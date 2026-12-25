@@ -17,7 +17,7 @@ function Line({ line }: { line: QuoteLine }) {
   const options = [...line.siblings].sort((a, b) => (a.dataGb ?? Infinity) - (b.dataGb ?? Infinity) || a.validityDays - b.validityDays);
   return (
     <li data-testid="cart-line" className="grid grid-cols-[88px_minmax(0,1fr)] gap-4 border-t py-6 first:border-t-0 first:pt-0 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-6">
-      <div className="relative h-24 overflow-hidden rounded-lg bg-surface-3 sm:h-32"><Media src={line.imageUrl} alt="" fill sizes="132px" className="object-cover" /></div>
+      <div className="relative h-24 overflow-hidden rounded-lg bg-surface-3 sm:h-32"><Media src={line.imageUrl} alt="" fill sizes="200px" className="object-cover" /></div>
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0"><Link href={`/products/${line.slug}?variant=${line.variantId}`} className="font-display text-title font-bold hover:underline">{line.name}</Link><p className="text-sm text-fg-2">{line.categoryName}, {line.destination}</p></div>

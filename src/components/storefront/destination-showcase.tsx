@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Flag, Media } from "@/components/ui/media";
+import { SwapPhoto } from "@/components/ui/swap-photo";
 import { cn, formatUsd } from "@/lib/utils";
 
 export interface BoardRow { code: string; name: string; capital: string | null; headline: string; imageUrl: string; network: string | null; prices: Record<string, number | null> }
@@ -19,7 +20,7 @@ export function DestinationShowcase({ rows }: { rows: BoardRow[] }) {
       <div className="hidden lg:block">
         <figure className="sticky top-24">
           <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-surface-3">
-            <Media key={active.code} src={active.imageUrl} alt={active.name} fill sizes="520px" className="animate-fade object-cover" />
+            <SwapPhoto src={active.imageUrl} alt={active.name} sizes="960px" />
           </div>
           <figcaption className="mt-4 flex items-baseline justify-between gap-6"><span className="text-title font-bold">{active.headline}</span>{active.network && <span className="shrink-0 text-right text-[13px] text-fg-3">{active.network} (demo)</span>}</figcaption>
         </figure>
@@ -37,7 +38,7 @@ export function DestinationShowcase({ rows }: { rows: BoardRow[] }) {
               <li key={r.code} className="border-b">
                 <Link href={`/destinations/${r.code.toLowerCase()}`} onMouseEnter={() => setCode(r.code)} onFocus={() => setCode(r.code)}
                   className={cn(GRID, "group py-3 lg:px-3 lg:py-3.5", r.code === active.code && "lg:bg-surface-2")}>
-                  <span className="relative block h-13 overflow-hidden rounded-md bg-surface-3 lg:hidden"><Media src={r.imageUrl} alt="" fill sizes="72px" className="object-cover" /></span>
+                  <span className="relative block h-13 overflow-hidden rounded-md bg-surface-3 lg:hidden"><Media src={r.imageUrl} alt="" fill sizes="84px" className="object-cover" /></span>
                   <span className="flex min-w-0 items-center gap-3">
                     <Flag code={r.code} className="h-3.5 w-auto max-sm:hidden" />
                     <span className="truncate text-title font-bold group-hover:text-link">{r.name}</span>

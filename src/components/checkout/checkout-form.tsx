@@ -116,7 +116,7 @@ export function CheckoutForm({ mode, sandbox, destinations, customer, today }: P
           <ul className="grid gap-4">
             {quote.lines.map((l) => (
               <li key={l.variantId} className="flex gap-3">
-                <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-surface-3"><Media src={l.imageUrl} alt="" fill sizes="56px" className="object-cover" /></span>
+                <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-surface-3"><Media src={l.imageUrl} alt="" fill sizes="84px" className="object-cover" /></span>
                 <span className="min-w-0 flex-1 text-sm"><span className="block truncate font-bold">{l.name}</span><span className="block text-fg-2">{formatData(l.dataGb)}, {formatDays(l.validityDays)}, qty {l.quantity}</span>{l.issue && <span className="block text-danger">{l.issue}</span>}</span>
                 <span className="num text-sm">{formatUsd(l.lineTotal)}</span>
               </li>

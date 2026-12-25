@@ -103,3 +103,17 @@ test("mobile menu navigates", async ({ page }) => {
   await page.getByRole("navigation", { name: "Mobile" }).getByRole("link", { name: /Destinations/ }).first().click();
   await expect(page).toHaveURL(/\/destinations$/);
 });
+test("price board photo stays sharp and never goes blank", async ({ page }) => {
+  await open(page, "/");
+  const board = page.getByRole("region", { name: "Prices by destination" });
+  await board.getByRole("link", { name: /United States/ }).hover();
+  const visible = board.locator("figure img:not(.opacity-0)");
+  await expect(visible).toHaveCount(1); // the previous photo or the new one, never neither
+  await expect(visible).toHaveAttribute("alt", "United States");
+  const { file, needed } = await visible.evaluate(async (img: HTMLImageElement) => {
+    const copy = new Image(); copy.src = img.currentSrc; await copy.decode();
+    const box = img.getBoundingClientRect();
+    return { file: copy.naturalWidth, needed: Math.max(box.width, box.height * (copy.naturalWidth / copy.naturalHeight)) * devicePixelRatio };
+  });
+  expect(file).toBeGreaterThanOrEqual(needed * 0.97);
+});

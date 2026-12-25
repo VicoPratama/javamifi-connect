@@ -6,7 +6,8 @@ import { useState } from "react";
 import { DestinationSearch, type SearchChoice, type SearchDestination } from "@/components/destinations/destination-search";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/form";
-import { Flag, Media } from "@/components/ui/media";
+import { Flag } from "@/components/ui/media";
+import { SwapPhoto } from "@/components/ui/swap-photo";
 import { formatData, formatDays, formatUsd } from "@/lib/utils";
 import { VALIDITY_BUCKETS } from "@/lib/utils/filters";
 import { offerKey, type Offers } from "@/lib/utils/offers";
@@ -51,7 +52,7 @@ export function Hero({ content, destinations, offers }: { content: SiteContent["
         </form>
       </div>
       <div className="relative min-h-80 overflow-hidden bg-navy sm:min-h-[26rem]">
-        <Media key={chosen?.code ?? "hero"} src={chosen?.imageUrl ?? content.imageUrl} alt="" fill preload={!chosen} sizes="(min-width:1024px) 55vw, 100vw" className="animate-fade object-cover" />
+        <SwapPhoto src={chosen?.imageUrl ?? content.imageUrl} alt="" preload={!chosen} sizes="(min-width:1024px) max(55vw, 1120px), max(100vw, 640px)" />
         {shown && (
           <div aria-live="polite" className="absolute inset-x-0 bottom-0 flex items-stretch bg-surface text-fg sm:inset-x-auto sm:bottom-8 sm:left-8 sm:min-w-96">
             <span aria-hidden className="w-2 shrink-0 bg-yellow" />

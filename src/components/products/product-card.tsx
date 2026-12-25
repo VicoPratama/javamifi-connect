@@ -27,7 +27,7 @@ export function ProductCard({ product: p }: { product: Product }) {
   return (
     <article data-testid="product-card" className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 border-b py-5 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:gap-x-6">
       <Link href={href} tabIndex={-1} aria-hidden className="relative block h-20 overflow-hidden rounded-md bg-surface-3 sm:h-full sm:min-h-24">
-        <Media src={p.imageUrl} alt="" fill sizes="128px" className="object-cover" />
+        <Media src={p.imageUrl} alt="" fill sizes="180px" className="object-cover" />
       </Link>
       <div className="min-w-0">
         <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-fg-2">

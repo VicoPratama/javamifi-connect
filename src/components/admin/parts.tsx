@@ -68,7 +68,7 @@ export function ImageField({ value, onChange, error }: { value: string; onChange
   const usable = /^(\/[^/]|https:\/\/images\.unsplash\.com\/|https:\/\/[\w-]+\.supabase\.co\/storage\/)/.test(value) && broken !== value;
   return (
     <div className="grid gap-3 sm:grid-cols-[140px_1fr]">
-      <div className="relative h-24 overflow-hidden rounded-md border bg-surface-2">{usable && <Media src={value} alt="Preview" fill sizes="140px" className="object-cover" onError={() => setBroken(value)} />}</div>
+      <div className="relative h-24 overflow-hidden rounded-md border bg-surface-2">{usable && <Media src={value} alt="Preview" fill sizes="210px" className="object-cover" onError={() => setBroken(value)} />}</div>
       <div className="grid gap-2">
         <Field label="Image" error={error} hint="PNG, JPG, WebP or AVIF, up to 4 MB.">{(p) => <Input {...p} value={value} onChange={(e) => onChange(e.target.value)} placeholder="/images/japan.webp" />}</Field>
         <input ref={file} type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="sr-only" tabIndex={-1} aria-label="Upload image file" onChange={async (e) => {

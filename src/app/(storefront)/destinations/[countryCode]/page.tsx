@@ -44,7 +44,7 @@ export default async function DestinationPage({ params }: Props) {
             {products.length > 0 && <Button asChild variant="yellow" size="lg"><a href="#plans">See {plural(products.length, "plan")}</a></Button>}
           </div>
         </div>
-        <div className="relative min-h-72 bg-surface-3 sm:min-h-96 lg:min-h-[34rem]"><Media src={d.imageUrl} alt={`${d.name}, ${d.region}`} fill preload sizes="(min-width:1024px) 55vw, 100vw" className="object-cover" /></div>
+        <div className="relative min-h-72 bg-surface-3 sm:min-h-96 lg:min-h-[34rem]"><Media src={d.imageUrl} alt={`${d.name}, ${d.region}`} fill preload sizes="(min-width:1024px) max(55vw, 960px), max(100vw, 600px)" className="object-cover" /></div>
       </section>
       <div className="page pb-16 lg:pb-24">
         <section aria-label="Country information" className="border-b py-6">

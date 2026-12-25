@@ -32,7 +32,7 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "webhookId": "javamifi-order-created"
+      "webhookId": "eed779ce-0cd5-49b6-bef6-98f40c924816"
     },
     {
       "id": "oc-03",

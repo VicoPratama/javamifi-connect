@@ -32,7 +32,7 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "webhookId": "javamifi-payment-success"
+      "webhookId": "64fe14ae-bcb8-42fa-8633-d420d500aaca"
     },
     {
       "id": "ps-03",

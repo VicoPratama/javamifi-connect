@@ -120,7 +120,7 @@ Each workflow checks the secret, validates the payload, prepares a summary, opti
 
 1. In n8n, choose **Import from File** for both JSON files.
 2. Create a **Header Auth** credential named `x-javamifi-secret` with a long random value, and select it in the first node of both workflows.
-3. Publish (activate) both workflows.
+3. Check that **Path** in the first node is still `javamifi-order-created` or `javamifi-payment-success`, because n8n can replace it on import. Then publish (activate) both workflows.
 4. Set `N8N_WEBHOOK_URL` to the webhook base, for example `http://localhost:5678/webhook`, and `N8N_WEBHOOK_SECRET` to the same value. Restart the store.
 
 Email is off by default, and the reply says so. To send email, add an SMTP credential, enable the email node and set `emailEnabled` to true.

@@ -73,7 +73,7 @@ export async function advise(message: string, previous?: Requirements): Promise<
     suggestions: [
       ...(requirements.travelers ? [] : ["We are 4 people"]),
       ...(requirements.usage.includes("calls") ? [] : ["I also make video calls"]),
-      ...(requirements.budgetUsd ? [] : ["My budget is $30"]),
+      ...(requirements.budgetIdr ? [] : ["My budget is Rp 500.000"]),
     ],
   };
 }

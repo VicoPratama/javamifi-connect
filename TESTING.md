@@ -22,9 +22,9 @@ E2E_N8N_URL=http://localhost:5678/webhook E2E_N8N_SECRET=your-secret npm run tes
 | Check | Result |
 |---|---|
 | ESLint, TypeScript, production build | Pass |
-| Unit and database tests | 50 passed |
+| Unit and database tests | 58 passed |
 | Browser tests, with the n8n stand-in | 64 passed |
-| Browser tests with a real local n8n 2.14.2 | 61 passed earlier the same day, before the map, photo and assistant form changes |
+| Browser tests with a real local n8n 2.14.2 | 61 passed earlier the same day, before the map, photo, assistant form, rupiah and redesign changes |
 
 ## Map performance
 
@@ -34,7 +34,9 @@ Production build, headless Chrome, 1880 by 920 pixels, CPU slowed 4 times, measu
 |---|---|---|
 | Frames per second | 31 | 143 |
 | Frames slower than 34 ms, in 3.5 seconds | 41 | 0 |
-| Homepage download | 698 KB | about 850 KB, because photos are now sharper |
+| Homepage download | 698 KB | 685 KB, with sharper photos |
+
+A later run on the same computer showed 93 frames per second for the map and 93 for an empty page, so the browser was the limit, again with no slow frames.
 
 ## What is covered
 
@@ -46,7 +48,7 @@ Production build, headless Chrome, 1880 by 920 pixels, CPU slowed 4 times, measu
 | Payments | Simulator outcomes, forged signature, wrong amount, duplicate and late notifications, no manual payment status |
 | n8n | Success with execution ID, wrong secret, invalid payload, unreachable, retry, a 200 without confirmation |
 | Country API | Live source, and an outage where the page still sells |
-| Database | Migrations and seed, stock reservation and return, idempotency, access rules by role, rate limit |
+| Database | Migrations and seed, moving a dollar database to rupiah, stock reservation and return, idempotency, access rules by role, rate limit |
 | Quality | 11 store pages and 9 CMS pages in both themes: sideways scroll, axe WCAG 2.1 A and AA rules. Store pages also: images, links, browser errors, at 1440, 1280, 768, 390 and 375 pixels |
 
 The order, payment and automation services are also tested through `postgres.js`, the driver used for Supabase, and `npm run db:setup` was run twice over the same protocol.

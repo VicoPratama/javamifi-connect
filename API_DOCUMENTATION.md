@@ -89,9 +89,9 @@ These need an administrator session.
   "eventId": "uuid", "eventType": "payment.succeeded", "occurredAt": "2026-12-25T03:25:16Z", "simulatedPayment": true,
   "order": {
     "reference": "JM-…", "customerName": "…", "customerEmail": "…", "destination": "Japan", "travelDate": null,
-    "currency": "USD", "subtotal": 15.5, "discount": 0, "total": 15.5,
-    "paymentStatus": "paid", "paymentProvider": "mock", "paymentType": null, "transactionRef": "…", "chargeAmountIdr": 250000,
-    "items": [{ "name": "Japan Travel eSIM", "category": "esim", "dataGb": 5, "validityDays": 30, "quantity": 1, "lineTotal": 15.5 }]
+    "currency": "IDR", "subtotal": 248000, "discount": 0, "total": 248000,
+    "paymentStatus": "paid", "paymentProvider": "mock", "paymentType": null, "transactionRef": "…", "chargeAmountIdr": 248000,
+    "items": [{ "name": "Japan Travel eSIM", "category": "esim", "dataGb": 5, "validityDays": 30, "quantity": 1, "lineTotal": 248000 }]
   }
 }
 ```

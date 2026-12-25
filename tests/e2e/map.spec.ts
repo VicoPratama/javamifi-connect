@@ -16,14 +16,14 @@ test("marker opens database details and links to plans", async ({ page }) => {
   await expect(panel.getByRole("heading")).toHaveText("Australia");
   const { data } = await (await page.request.get("/api/destinations/AU")).json();
   const price = (data.destination ?? data).startingPrice as number;
-  await expect(panel).toContainText(`$${price.toFixed(2)}`);
+  await expect(panel).toContainText(`Rp ${new Intl.NumberFormat("id-ID").format(price)}`);
   await panel.getByRole("link", { name: /Explore plans/ }).click();
   await expect(page).toHaveURL(/\/destinations\/au$/);
 });
 test("hover shows a tooltip and the keyboard selects", async ({ page }) => {
   await toMap(page);
   await marker(page, "FR").hover();
-  await expect(page.getByTestId("world-map").getByText(/from \$/i)).toBeVisible();
+  await expect(page.getByTestId("world-map").getByText(/from Rp/i)).toBeVisible();
   await marker(page, "KR").focus();
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("map-panel").getByRole("heading")).toHaveText("South Korea");

@@ -109,7 +109,6 @@ export interface Quote {
   discount: number;
   total: number;
   coupon: { code: string; percentOff: number; applied: boolean; message: string } | null;
-  charge: { amountIdr: number; rate: number; source: string };
 }
 
 export interface TrackedOrder {

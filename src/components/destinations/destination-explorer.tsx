@@ -10,7 +10,7 @@ import { Empty } from "@/components/ui/empty";
 import { Input } from "@/components/ui/form";
 import { Flag, Media } from "@/components/ui/media";
 import { Segmented } from "@/components/ui/segmented";
-import { cn, formatUsd, plural } from "@/lib/utils";
+import { cn, formatIdr, plural } from "@/lib/utils";
 import { REGIONS, type Destination } from "@/types";
 
 const CATEGORY = { esim: "eSIM", "pocket-wifi": "Pocket WiFi", "travel-sim": "Travel SIM" } as Record<string, string>;
@@ -29,7 +29,7 @@ export function DestinationCard({ d }: { d: Destination }) {
         <span className="mt-4 flex flex-wrap gap-1.5">{d.categories.map((c) => <Badge key={c}>{CATEGORY[c] ?? c}</Badge>)}</span>
         <span className="mt-auto flex items-end justify-between gap-4 pt-5">
           <span className="min-w-0 text-[13px] text-fg-3"><span className="block">Network (demo)</span><span className="block truncate font-semibold text-fg">{d.networkProvider ?? "To be confirmed"}</span></span>
-          {d.startingPrice !== null && <span className="shrink-0 text-right text-[13px] text-fg-3">From<span className="num block text-h-sm font-bold leading-tight text-link">{formatUsd(d.startingPrice)}</span></span>}
+          {d.startingPrice !== null && <span className="shrink-0 text-right text-[13px] text-fg-3">From<span className="num block text-h-sm font-bold leading-tight text-link">{formatIdr(d.startingPrice)}</span></span>}
         </span>
       </span>
     </Link>

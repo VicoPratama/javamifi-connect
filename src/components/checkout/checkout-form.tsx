@@ -12,7 +12,7 @@ import { Media } from "@/components/ui/media";
 import { cart } from "@/hooks/use-cart";
 import { useQuote } from "@/hooks/use-quote";
 import { api, messageOf, RequestError } from "@/lib/api-client";
-import { cn, formatData, formatDays, formatUsd } from "@/lib/utils";
+import { cn, formatData, formatDays, formatIdr } from "@/lib/utils";
 import { customerSchema } from "@/lib/validation";
 import type { PaymentStart } from "@/services/payments";
 import { Stepper } from "./stepper";
@@ -118,14 +118,14 @@ export function CheckoutForm({ mode, sandbox, destinations, customer, today }: P
               <li key={l.variantId} className="flex gap-3">
                 <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-surface-3"><Media src={l.imageUrl} alt="" fill sizes="84px" className="object-cover" /></span>
                 <span className="min-w-0 flex-1 text-sm"><span className="block truncate font-bold">{l.name}</span><span className="block text-fg-2">{formatData(l.dataGb)}, {formatDays(l.validityDays)}, qty {l.quantity}</span>{l.issue && <span className="block text-danger">{l.issue}</span>}</span>
-                <span className="num text-sm">{formatUsd(l.lineTotal)}</span>
+                <span className="num text-sm">{formatIdr(l.lineTotal)}</span>
               </li>
             ))}
           </ul>
           {quote.coupon ? <CouponBox quote={quote} /> : <p className="text-[13px] text-fg-3">Have a code? <Link href="/cart" className="font-semibold text-link underline-offset-4 hover:underline">Add it in your cart</Link>.</p>}
           <Totals quote={quote} updating={updating} />
           {failure && <p role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-sm text-on-danger-soft">{failure}</p>}
-          <Button type="submit" size="lg" variant="yellow" loading={busy} disabled={blocked || updating}>{busy ? "Placing your order" : `Place order, ${formatUsd(quote.total)}`}</Button>
+          <Button type="submit" size="lg" variant="yellow" loading={busy} disabled={blocked || updating}>{busy ? "Placing your order" : `Place order, ${formatIdr(quote.total)}`}</Button>
         </SummaryCard>
       </form>
     </>

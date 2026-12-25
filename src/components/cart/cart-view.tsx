@@ -9,7 +9,7 @@ import { Select } from "@/components/ui/form";
 import { Media } from "@/components/ui/media";
 import { cart } from "@/hooks/use-cart";
 import { useQuote } from "@/hooks/use-quote";
-import { formatData, formatDays, formatUsd, plural } from "@/lib/utils";
+import { formatData, formatDays, formatIdr, plural } from "@/lib/utils";
 import type { QuoteLine } from "@/types";
 import { CouponBox, SummaryCard, Totals } from "./order-summary";
 
@@ -21,12 +21,12 @@ function Line({ line }: { line: QuoteLine }) {
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0"><Link href={`/products/${line.slug}?variant=${line.variantId}`} className="font-display text-title font-bold hover:underline">{line.name}</Link><p className="text-sm text-fg-2">{line.categoryName}, {line.destination}</p></div>
-          <p className="num shrink-0 text-title font-bold">{formatUsd(line.lineTotal)}</p>
+          <p className="num shrink-0 text-title font-bold">{formatIdr(line.lineTotal)}</p>
         </div>
         {line.issue && <p role="alert" className="text-sm font-semibold text-danger">{line.issue}</p>}
         <div className="mt-auto flex flex-wrap items-center gap-3">
           <Select aria-label={`Plan option for ${line.name}`} value={line.variantId} onChange={(e) => cart.replace(line.variantId, e.target.value)} className="w-full sm:w-60">
-            {options.map((v) => <option key={v.id} value={v.id}>{formatData(v.dataGb)}, {formatDays(v.validityDays)}: {formatUsd(v.price)}</option>)}
+            {options.map((v) => <option key={v.id} value={v.id}>{formatData(v.dataGb)}, {formatDays(v.validityDays)}: {formatIdr(v.price)}</option>)}
           </Select>
           <QuantityStepper label={`Quantity of ${line.name}`} value={line.quantity} onChange={(n) => cart.setQuantity(line.variantId, n)} />
           <Button variant="ghost" size="icon" aria-label={`Remove ${line.name}`} onClick={() => cart.remove(line.variantId)} className="ml-auto"><Trash2 className="size-4.5" /></Button>

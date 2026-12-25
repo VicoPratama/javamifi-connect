@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { FulfillmentBadge, PaymentBadge } from "@/components/ui/status";
 import { requireAdminPage } from "@/lib/auth/page";
-import { formatData, formatDate, formatDateTime, formatDays, formatIdr, formatUsd } from "@/lib/utils";
+import { formatData, formatDate, formatDateTime, formatDays, formatIdr } from "@/lib/utils";
 import { ApiError } from "@/lib/utils/api";
 import { getOrder } from "@/services/admin";
 
@@ -27,12 +27,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <div className="grid gap-5">
           <Table label="Items" minWidth="min-w-[560px]" head={["Item", "Plan", "Qty", "Unit", "Total"]}>
-            {o.items.map((i) => <tr key={i.id}><Td className="font-semibold">{i.name}<span className="block font-normal text-fg-3">{i.destination}</span></Td><Td>{formatData(i.dataGb)}, {formatDays(i.validityDays)}</Td><Td className="num">{i.quantity}</Td><Td className="num">{formatUsd(i.unitPrice)}</Td><Td className="num font-bold">{formatUsd(i.lineTotal)}</Td></tr>)}
-            <tr><Td colSpan={4} className="text-right text-fg-2">Subtotal{o.discount > 0 && ` less ${formatUsd(o.discount)} (${o.couponCode})`}</Td><Td className="num">{formatUsd(o.subtotal)}</Td></tr>
-            <tr><Td colSpan={4} className="text-right font-bold">Total</Td><Td className="num text-title font-bold">{formatUsd(o.total)}</Td></tr>
+            {o.items.map((i) => <tr key={i.id}><Td className="font-semibold">{i.name}<span className="block font-normal text-fg-3">{i.destination}</span></Td><Td>{formatData(i.dataGb)}, {formatDays(i.validityDays)}</Td><Td className="num">{i.quantity}</Td><Td className="num">{formatIdr(i.unitPrice)}</Td><Td className="num font-bold">{formatIdr(i.lineTotal)}</Td></tr>)}
+            <tr><Td colSpan={4} className="text-right text-fg-2">Subtotal{o.discount > 0 && ` less ${formatIdr(o.discount)} (${o.couponCode})`}</Td><Td className="num">{formatIdr(o.subtotal)}</Td></tr>
+            <tr><Td colSpan={4} className="text-right font-bold">Total</Td><Td className="num text-title font-bold">{formatIdr(o.total)}</Td></tr>
           </Table>
           <Panel title="Payment">
-            {o.payments.map((p) => <dl key={p.id} className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-3">{[["Provider", p.provider === "mock" ? (o.isDemo ? "Sample data" : "Simulator (demo)") : "Midtrans"], ["Transaction", p.transactionRef], ["Type", p.paymentType ?? "Not chosen yet"], ["Charged", formatIdr(p.chargeAmount)], ["Rate", `${formatIdr(p.fxRate)} per USD (${p.fxSource})`], ["Paid at", p.paidAt ? formatDateTime(p.paidAt) : "Not paid"]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-fg-3">{k}</dt><dd className="break-words font-semibold">{v}</dd></div>)}</dl>)}
+            {o.payments.map((p) => <dl key={p.id} className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-3">{[["Provider", p.provider === "mock" ? (o.isDemo ? "Sample data" : "Simulator (demo)") : "Midtrans"], ["Transaction", p.transactionRef], ["Type", p.paymentType ?? "Not chosen yet"], ["Charged", formatIdr(p.chargeAmount)], ["Currency", p.fxRate === 1 ? "Rupiah" : `Rupiah, from USD at ${formatIdr(p.fxRate)}`], ["Paid at", p.paidAt ? formatDateTime(p.paidAt) : "Not paid"]].map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-fg-3">{k}</dt><dd className="break-words font-semibold">{v}</dd></div>)}</dl>)}
             <p className="mt-5 border-t pt-4 text-[13px] text-fg-3">Payment status changes only through a verified provider notification. It cannot be edited here.</p>
           </Panel>
         </div>

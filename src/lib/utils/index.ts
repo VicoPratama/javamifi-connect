@@ -6,8 +6,7 @@ const merge = extendTailwindMerge({
 });
 export const cn = (...inputs: ClassValue[]) => merge(clsx(inputs));
 
-export const formatUsd = (value: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
+/** Every price in the app is whole rupiah. */
 export const formatIdr = (value: number) => `Rp ${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(value)}`;
 export const formatData = (gb: number | null) => (gb === null ? "Unlimited" : `${gb} GB`);
 export const formatDays = (days: number) => `${days} ${days === 1 ? "day" : "days"}`;

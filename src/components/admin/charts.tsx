@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { cn, formatUsd, plural } from "@/lib/utils";
+import { cn, formatIdr, plural } from "@/lib/utils";
 
-const niceMax = (v: number) => { if (v <= 0) return 100; const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((m) => m >= v)!; };
+const niceMax = (v: number) => { if (v <= 0) return 100_000; const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((m) => m >= v)!; };
+/** Short axis labels: 250K, 1.5M. */
+const short = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(1)}K` : String(v));
 const day = (d: string, long = false) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", ...(long ? { weekday: "short" } : {}), timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`));
 
 /** Daily paid revenue: single series, 2px line, crosshair tooltip and a table alternative. */
@@ -25,12 +27,12 @@ export function SalesChart({ data }: { data: { day: string; total: number; order
   return (
     <div>
       <div ref={box} className="relative">
-        <svg width="100%" height={H} viewBox={`0 0 ${width} ${H}`} role="img" tabIndex={0} aria-label={`Paid revenue per day for the last 30 days, ${formatUsd(data.reduce((s, d) => s + d.total, 0))} in total. Use the arrow keys to read each day.`}
+        <svg width="100%" height={H} viewBox={`0 0 ${width} ${H}`} role="img" tabIndex={0} aria-label={`Paid revenue per day for the last 30 days, ${formatIdr(data.reduce((s, d) => s + d.total, 0))} in total. Use the arrow keys to read each day.`}
           className="touch-pan-y"
           onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setActive(Math.max(0, Math.min(data.length - 1, Math.round(((e.clientX - r.left - L) / (width - L - R)) * (data.length - 1))))); }}
           onPointerLeave={() => setActive(null)} onBlur={() => setActive(null)} onFocus={() => setActive(data.length - 1)}
           onKeyDown={(e) => { const s = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (s) { e.preventDefault(); setActive((a) => Math.max(0, Math.min(data.length - 1, (a ?? data.length - 1) + s))); } }}>
-          {[0, 0.5, 1].map((t) => <g key={t}><line x1={L} x2={width - R} y1={y(max * t)} y2={y(max * t)} stroke="var(--line)" /><text x={L - 8} y={y(max * t) + 4} textAnchor="end" className="num fill-fg-3 text-[11px]">${(max * t).toLocaleString("en-US")}</text></g>)}
+          {[0, 0.5, 1].map((t) => <g key={t}><line x1={L} x2={width - R} y1={y(max * t)} y2={y(max * t)} stroke="var(--line)" /><text x={L - 8} y={y(max * t) + 4} textAnchor="end" className="num fill-fg-3 text-[11px]">{short(max * t)}</text></g>)}
           {data.map((d, i) => (data.length - 1 - i) % every === 0 && <text key={d.day} x={x(i)} y={H - 8} textAnchor={i === data.length - 1 ? "end" : "middle"} className="fill-fg-3 text-[11px]">{day(d.day)}</text>)}
           <path d={`${path}L${x(data.length - 1)},${y(0)}L${x(0)},${y(0)}Z`} fill="var(--chart-1)" opacity=".1" />
           <path d={path} fill="none" stroke="var(--chart-1)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
@@ -38,12 +40,12 @@ export function SalesChart({ data }: { data: { day: string; total: number; order
         </svg>
         {active !== null && point && (
           <div role="status" className="pointer-events-none absolute top-1 z-10 rounded-md border bg-surface px-3 py-2 text-[13px] shadow-lift" style={x(active) > width / 2 ? { right: width - x(active) + 12 } : { left: x(active) + 12 }}>
-            <p className="text-fg-2">{day(point.day, true)}</p><p className="font-bold">{formatUsd(point.total)}</p><p className="text-fg-3">{plural(point.orders, "paid order")}</p>
+            <p className="text-fg-2">{day(point.day, true)}</p><p className="font-bold">{formatIdr(point.total)}</p><p className="text-fg-3">{plural(point.orders, "paid order")}</p>
           </div>
         )}
       </div>
       <details className="mt-2 text-[13px]"><summary className="w-fit cursor-pointer font-semibold text-link">View as table</summary>
-        <div className="mt-2 max-h-52 overflow-y-auto"><table className="w-full"><thead><tr className="text-left text-fg-3"><th scope="col">Day</th><th scope="col">Orders</th><th scope="col">Revenue</th></tr></thead><tbody>{data.map((d) => <tr key={d.day} className="border-t"><td className="py-1">{day(d.day)}</td><td className="num">{d.orders}</td><td className="num">{formatUsd(d.total)}</td></tr>)}</tbody></table></div>
+        <div className="mt-2 max-h-52 overflow-y-auto"><table className="w-full"><thead><tr className="text-left text-fg-3"><th scope="col">Day</th><th scope="col">Orders</th><th scope="col">Revenue</th></tr></thead><tbody>{data.map((d) => <tr key={d.day} className="border-t"><td className="py-1">{day(d.day)}</td><td className="num">{d.orders}</td><td className="num">{formatIdr(d.total)}</td></tr>)}</tbody></table></div>
       </details>
     </div>
   );

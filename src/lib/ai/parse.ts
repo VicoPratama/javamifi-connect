@@ -23,6 +23,21 @@ const ALIASES: Record<string, RegExp> = {
 };
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** Reads "Rp 500.000", "500k", "500 ribu", "1,5 juta" and "budget 750000". Data sizes and days are never taken for money. */
+function rupiah(t: string): number | null {
+  const hit =
+    t.match(/\b(?:rp\.?|idr) ?(\d[\d.,]*) ?(k|rb|ribu|thousand|jt|juta|million)?\b/) ??
+    t.match(/\b(\d[\d.,]*) ?(k|rb|ribu|thousand|jt|juta|million)\b/) ??
+    t.match(/\bbudget\D{0,12}(\d[\d.,]{4,})/);
+  if (!hit) return null;
+  const digits = hit[1].replace(/[.,]+$/, "");
+  const scale = !hit[2] ? 1 : /^(jt|juta|million)$/.test(hit[2]) ? 1_000_000 : 1_000;
+  // Groups of three are thousands separators (500.000). Anything else is a decimal (1,5 juta).
+  const value = Number(/^\d{1,3}([.,]\d{3})+$/.test(digits) ? digits.replace(/[.,]/g, "") : digits.replace(",", "."));
+  const amount = Math.round(value * scale);
+  return amount >= 1_000 && amount <= 100_000_000 ? amount : null;
+}
+
 /** Deterministic extraction. New facts override earlier ones, unmentioned facts are kept. */
 export function parseRequirements(
   message: string,
@@ -32,7 +47,7 @@ export function parseRequirements(
   const t = ` ${message.toLowerCase().replace(/[’']/g, "'")} `;
   const next: Requirements = previous
     ? { ...previous, usage: [...previous.usage] }
-    : { destinationCode: null, days: null, travelers: null, usage: [], dataGb: null, budgetUsd: null };
+    : { destinationCode: null, days: null, travelers: null, usage: [], dataGb: null, budgetIdr: null };
 
   const mentions = destinations
     .map((d) => {
@@ -60,9 +75,8 @@ export function parseRequirements(
 
   const data = t.match(/\b(\d{1,3}(?:\.\d)?) ?gb\b/);
   if (data && Number(data[1]) > 0) next.dataGb = Number(data[1]);
-  const budget = t.match(/(?:\$|usd ?)(\d{1,4}(?:\.\d{1,2})?)|\b(\d{1,4}) ?(?:usd|dollars|bucks)\b/);
-  const amount = Number(budget?.[1] ?? budget?.[2] ?? 0);
-  if (amount > 0) next.budgetUsd = amount;
+  const amount = rupiah(t);
+  if (amount) next.budgetIdr = amount;
 
   const found = (Object.keys(USAGE) as UsageKey[]).filter((key) => USAGE[key].test(t));
   next.usage = [...new Set([...next.usage, ...found])];

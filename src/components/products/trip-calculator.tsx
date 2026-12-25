@@ -3,7 +3,7 @@ import { MapPinned, Share2, Video } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { estimateFromHours } from "@/lib/ai/usage";
-import { formatData, formatDays, formatUsd } from "@/lib/utils";
+import { formatData, formatDays, formatIdr } from "@/lib/utils";
 import type { Variant } from "@/types";
 
 const ROWS = [
@@ -36,7 +36,7 @@ export function TripCalculator({ variants, days, current, onApply }: { variants:
         <p className="text-sm">About <span data-testid="estimate" className="num text-h-md font-bold">{need} GB</span> for {formatDays(days)}
           {match && !enough && <span className="block">More than the largest option here. Consider two plans.</span>}</p>
         {match && (match.dataGb === current ? <p className="text-sm font-semibold">Your {formatData(match.dataGb)} selection {enough ? "covers this" : "is the closest option"}.</p>
-          : <Button size="md" onClick={() => onApply(match)}>Use {formatData(match.dataGb)}, <span className="num">{formatUsd(match.price)}</span></Button>)}
+          : <Button size="md" onClick={() => onApply(match)}>Use {formatData(match.dataGb)}, <span className="num">{formatIdr(match.price)}</span></Button>)}
       </div>
     </section>
   );

@@ -12,7 +12,7 @@ export function WorldMap({ destinations, initialCode }: { destinations: MapDesti
   const [near, setNear] = useState(false);
   useEffect(() => {
     if (!mount.current) return;
-    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setNear(true); observer.disconnect(); } }, { rootMargin: "500px" });
+    const observer = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setNear(true); observer.disconnect(); } }, { rootMargin: "500px" });
     observer.observe(mount.current);
     return () => observer.disconnect();
   }, []);

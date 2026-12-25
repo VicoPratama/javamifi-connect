@@ -14,5 +14,5 @@ export default async function SimulatorPage({ searchParams }: { searchParams: Pr
   const order = await orderByToken(access.data.reference, access.data.token);
   if (!order || order.payment?.provider !== "mock") notFound();
   if (!["pending", "failed"].includes(order.paymentStatus)) redirect(`/checkout/result?order=${order.reference}&token=${access.data.token}`);
-  return <PaymentSimulator reference={order.reference} token={access.data.token} total={order.total} chargeIdr={Number(order.payment.chargeAmount)} />;
+  return <PaymentSimulator reference={order.reference} token={access.data.token} total={order.total} />;
 }

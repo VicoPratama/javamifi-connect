@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { paymentLabel } from "@/components/ui/status";
 import { requireAdminPage } from "@/lib/auth/page";
-import { formatUsd, plural } from "@/lib/utils";
+import { formatIdr, plural } from "@/lib/utils";
 import { dashboard } from "@/services/admin";
 
 const COLORS: Record<string, string> = { esim: "var(--chart-1)", "pocket-wifi": "var(--chart-2)", "travel-sim": "var(--chart-3)" };
@@ -25,8 +25,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-[1.7fr_1fr_1fr_1fr]">
         <section aria-label="Paid revenue" className="rounded-xl bg-deep p-6 text-white sm:col-span-2 xl:col-span-1">
           <h2 className="font-sans text-sm font-semibold tracking-normal text-ice">Paid revenue</h2>
-          <p data-testid="revenue" className="mt-1 font-display text-display-md font-bold">{formatUsd(revenue)}</p>
-          <p className="mt-3 text-[13px] text-ice">Midtrans {formatUsd(t.revenueMidtrans)}. Simulated or sample {formatUsd(t.revenueMock)}, no money received.</p>
+          <p data-testid="revenue" className="mt-1 font-display text-display-md font-bold">{formatIdr(revenue)}</p>
+          <p className="mt-3 text-[13px] text-ice">Midtrans {formatIdr(t.revenueMidtrans)}. Simulated or sample {formatIdr(t.revenueMock)}, no money received.</p>
         </section>
         {[
           { label: "Orders", value: t.orders, note: plural(t.customers, "customer"), href: "/admin/orders" },
@@ -38,10 +38,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
         <Panel title="Paid revenue per day, last 30 days"><SalesChart data={sales} /></Panel>
-        <Panel title="Revenue by plan type"><Bars rows={categories.map((c) => ({ label: c.name, value: c.total, display: formatUsd(c.total), detail: plural(c.units, "unit"), color: COLORS[c.slug] ?? "var(--line-strong)" }))} /><p className="mt-5 text-[13px] text-fg-3">Before order discounts.</p></Panel>
+        <Panel title="Revenue by plan type"><Bars rows={categories.map((c) => ({ label: c.name, value: c.total, display: formatIdr(c.total), detail: plural(c.units, "unit"), color: COLORS[c.slug] ?? "var(--line-strong)" }))} /><p className="mt-5 text-[13px] text-fg-3">Before order discounts.</p></Panel>
       </div>
       <div className="mt-5 grid gap-5 md:grid-cols-2">
-        <Panel title="Top destinations">{topDestinations.length ? <Bars rows={topDestinations.map((d) => ({ label: d.name, value: d.total, display: formatUsd(d.total), detail: plural(d.orders, "order") }))} /> : <p className="text-fg-2">Paid orders appear here.</p>}</Panel>
+        <Panel title="Top destinations">{topDestinations.length ? <Bars rows={topDestinations.map((d) => ({ label: d.name, value: d.total, display: formatIdr(d.total), detail: plural(d.orders, "order") }))} /> : <p className="text-fg-2">Paid orders appear here.</p>}</Panel>
         <Panel title="Orders by payment status">{statuses.length ? <Bars rows={statuses.map((s) => ({ label: paymentLabel(s.status), value: s.count, display: String(s.count), color: s.status === "paid" ? "var(--success)" : ["pending", "challenge"].includes(s.status) ? "var(--chart-2)" : s.status === "failed" ? "var(--danger)" : "var(--line-strong)" }))} /> : <p className="text-fg-2">No orders yet.</p>}</Panel>
       </div>
       <div className="mb-4 mt-9 flex items-center justify-between"><h2 className="text-title font-bold">Recent orders</h2><Button asChild variant="link"><Link href="/admin/orders">All orders</Link></Button></div>

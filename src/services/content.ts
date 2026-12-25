@@ -5,7 +5,7 @@ import type { Banner, Faq, SiteContent } from "@/types";
 
 const DEFAULTS: SiteContent = {
   hero: {
-    headline: "Your World.", headlineAccent: "Your Connection.", imageUrl: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&q=80",
+    headline: "Your World.", headlineAccent: "Your Connection.", imageUrl: "https://images.unsplash.com/photo-1600657644140-aa5b5e003829?auto=format&fit=crop&w=1600&q=80",
     subtext: "Discover travel connectivity solutions and stay connected wherever your journey takes you.",
   },
   footer: { tagline: "Beyond connectivity.", note: "Demonstration build for a technical assessment." },

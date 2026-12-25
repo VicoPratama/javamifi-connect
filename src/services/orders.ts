@@ -34,7 +34,7 @@ export async function placeOrder(input: z.infer<typeof orderSchema>, userId: str
     destination: input.destination, travel_date: input.travelDate, payment_method: input.paymentMethod,
     subtotal: quote.subtotal, discount: quote.discount, total: quote.total, coupon_code: quote.coupon?.code ?? null,
     provider: modes.payment, transaction_ref: `${reference}-${randomUUID().slice(0, 8)}`,
-    charge_amount: quote.charge.amountIdr, fx_rate: quote.charge.rate, fx_source: quote.charge.source,
+    charge_amount: quote.total, fx_rate: 1, fx_source: "Priced in rupiah",
     items: quote.lines.map((l) => ({
       product_id: l.productId, variant_id: l.variantId, product_name: l.name, category_slug: l.categorySlug, destination: l.destination,
       image_url: l.imageUrl, data_gb: l.dataGb, validity_days: l.validityDays, unit_price: l.unitPrice, quantity: l.quantity,

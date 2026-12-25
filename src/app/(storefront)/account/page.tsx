@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { FulfillmentBadge, PaymentBadge } from "@/components/ui/status";
 import { getSession } from "@/lib/auth";
-import { formatDate, formatUsd } from "@/lib/utils";
+import { formatDate, formatIdr } from "@/lib/utils";
 import { ordersForUser } from "@/services/orders";
 
 export const metadata: Metadata = { title: "Your account", robots: { index: false } };
@@ -25,7 +25,7 @@ export default async function AccountPage() {
           {orders.map((o) => (
             <li key={o.reference}><Link href={`/track-order?reference=${o.reference}`} className="grid gap-3 p-5 transition-colors hover:bg-surface-2 sm:grid-cols-[1fr_auto_auto] sm:items-center sm:gap-6">
               <span className="min-w-0"><span className="num block font-bold">{o.reference}</span><span className="block truncate text-sm text-fg-2">{o.items}, {formatDate(o.createdAt)}</span></span>
-              <span className="flex gap-2"><PaymentBadge status={o.paymentStatus} /><FulfillmentBadge status={o.fulfillmentStatus} /></span><span className="num font-bold">{formatUsd(o.total)}</span>
+              <span className="flex gap-2"><PaymentBadge status={o.paymentStatus} /><FulfillmentBadge status={o.fulfillmentStatus} /></span><span className="num font-bold">{formatIdr(o.total)}</span>
             </Link></li>
           ))}
         </ul>

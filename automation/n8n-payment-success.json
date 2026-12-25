@@ -126,7 +126,7 @@
         20
       ],
       "parameters": {
-        "jsCode": "const { event, emailEnabled, emailFrom } = $input.first().json;\nconst { order } = event;\nconst items = order.items.map((i) => `${i.quantity} x ${i.name}, ${i.dataGb === null ? 'Unlimited' : i.dataGb + ' GB'}, ${i.validityDays} days`);\nconst actions = [...new Set(order.items.map((i) => (i.category === 'esim' ? 'Prepare eSIM QR code' : 'Prepare pickup or shipment')))];\n\nreturn [{ json: {\n  emailEnabled, emailFrom,\n  reference: order.reference,\n  customerEmail: order.customerEmail,\n  customerName: order.customerName,\n  items,\n  actions,\n  simulatedPayment: event.simulatedPayment === true,\n  total: order.total.toFixed(2),\n  summary: `${order.reference} is paid${event.simulatedPayment ? ' (simulated)' : ''}. Next: ${actions.join(', ')}.`,\n} }];"
+        "jsCode": "const { event, emailEnabled, emailFrom } = $input.first().json;\nconst { order } = event;\nconst items = order.items.map((i) => `${i.quantity} x ${i.name}, ${i.dataGb === null ? 'Unlimited' : i.dataGb + ' GB'}, ${i.validityDays} days`);\nconst actions = [...new Set(order.items.map((i) => (i.category === 'esim' ? 'Prepare eSIM QR code' : 'Prepare pickup or shipment')))];\n\nreturn [{ json: {\n  emailEnabled, emailFrom,\n  reference: order.reference,\n  customerEmail: order.customerEmail,\n  customerName: order.customerName,\n  items,\n  actions,\n  simulatedPayment: event.simulatedPayment === true,\n  total: new Intl.NumberFormat('id-ID').format(order.total),\n  summary: `${order.reference} is paid${event.simulatedPayment ? ' (simulated)' : ''}. Next: ${actions.join(', ')}.`,\n} }];"
       }
     },
     {
@@ -194,7 +194,7 @@
         "toEmail": "={{ $json.customerEmail }}",
         "subject": "=Payment confirmed for {{ $json.reference }}",
         "emailFormat": "text",
-        "text": "=Hello {{ $json.customerName }},\n\nYour payment for order {{ $json.reference }} is confirmed.\n\n{{ $json.items.join('\\n') }}\n\nTotal: USD {{ $json.total }}\n\nTrack your order and find the activation steps on our Track Order page.\n\nJavaMifi Connect",
+        "text": "=Hello {{ $json.customerName }},\n\nYour payment for order {{ $json.reference }} is confirmed.\n\n{{ $json.items.join('\\n') }}\n\nTotal: Rp {{ $json.total }}\n\nTrack your order and find the activation steps on our Track Order page.\n\nJavaMifi Connect",
         "options": {
           "appendAttribution": false
         }

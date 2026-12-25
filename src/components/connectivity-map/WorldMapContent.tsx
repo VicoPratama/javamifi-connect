@@ -2,7 +2,7 @@
 import { memo, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ConnectionRoutes } from "./ConnectionRoutes";
 import { DestinationMarkers } from "./DestinationMarkers";
-import { DestinationPanel } from "./DestinationPanel";
+import { DestinationChips, DestinationPanel } from "./DestinationPanel";
 import { MapControls } from "./MapControls";
 import { RegionFilters } from "./RegionFilters";
 import land from "./land.json";
@@ -21,7 +21,7 @@ const Land = memo(function Land({ live, selected }: { live: Map<string, string>;
       <g className="map-space" stroke="var(--map-border)" strokeWidth={0.75}>
         {COUNTRIES.map(([iso, d]) => {
           const code = live.get(iso);
-          return <path key={iso} d={d} data-land={code} vectorEffect="non-scaling-stroke" fill={!code ? "var(--map-land)" : code === selected ? "#ffc928" : "var(--map-land-live)"} className={code && "cursor-pointer"} />;
+          return <path key={iso} d={d} data-land={code} vectorEffect="non-scaling-stroke" fill={!code ? "var(--map-land)" : code === selected ? "#ffe600" : "var(--map-land-live)"} className={code && "cursor-pointer"} />;
         })}
       </g>
     </svg>
@@ -41,7 +41,7 @@ export default function WorldMapContent({ destinations, initialCode }: { destina
   // Nothing moves while the map is off screen.
   useEffect(() => {
     if (!frame.current) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    const observer = new IntersectionObserver((entries) => setInView(entries[entries.length - 1].isIntersecting));
     observer.observe(frame.current);
     return () => observer.disconnect();
   }, [frame]);
@@ -94,8 +94,9 @@ export default function WorldMapContent({ destinations, initialCode }: { destina
             <li className="flex items-center gap-2"><svg aria-hidden width="22" height="6"><path d="M0 3h22" stroke="var(--map-route)" strokeWidth="1.5" strokeDasharray="4 4" /></svg>Illustrative route, not live traffic</li>
           </ul>
         </div>
+        <DestinationChips destinations={visible} selected={active.code} onSelect={jump} />
       </div>
-      <DestinationPanel destination={active} nearby={visible} onSelect={jump} />
+      <DestinationPanel destination={active} />
     </div>
   );
 }

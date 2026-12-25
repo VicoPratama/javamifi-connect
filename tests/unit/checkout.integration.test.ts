@@ -38,7 +38,7 @@ afterAll(async () => { vi.unstubAllGlobals(); await server.stop(); await pg.clos
 
 async function place() {
   const { rows: [v] } = await pg.query<{ id: string }>("select v.id from public.product_variants v join public.products p on p.id = v.product_id where p.slug = 'japan-travel-esim' and v.is_default");
-  const input = { name: "Test Traveler", email: "t@example.com", phone: "+6281234567890", destination: "Japan", travelDate: null, paymentMethod: "card" as const, lines: [{ variantId: v.id, quantity: 1 }], coupon: "FLYJAVA15", expectedTotal: 15.3, idempotencyKey: randomUUID() };
+  const input = { name: "Test Traveler", email: "t@example.com", phone: "+6281234567890", destination: "Japan", travelDate: null, paymentMethod: "card" as const, lines: [{ variantId: v.id, quantity: 1 }], coupon: "FLYJAVA15", expectedTotal: 244_800, idempotencyKey: randomUUID() };
   return { input, ...(await orders.placeOrder(input, null)) };
 }
 const notify = (ref: string, amount: string, status = "settlement") => ({ order_id: ref, status_code: "200", gross_amount: amount, transaction_status: status, transaction_id: "mt-1", payment_type: "qris", signature_key: createHash("sha512").update(`${ref}200${amount}${KEY}`).digest("hex") });
@@ -88,7 +88,7 @@ it("never reports n8n success without confirmation, and can be retried", async (
 
 it("finds an order only with the matching email or token", async () => {
   const { reference, token } = await place();
-  expect((await orders.trackOrder(reference, "T@example.com")).total).toBe(15.3);
+  expect((await orders.trackOrder(reference, "T@example.com")).total).toBe(244_800);
   await expect(orders.trackOrder(reference, "other@example.com")).rejects.toMatchObject({ code: "ORDER_NOT_FOUND" });
   expect(await orders.orderByToken(reference, randomUUID())).toBeNull();
   expect(await orders.orderByToken(reference, token)).not.toBeNull();

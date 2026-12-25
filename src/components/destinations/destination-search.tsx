@@ -3,7 +3,7 @@ import { Search, X } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 import { Flag } from "@/components/ui/media";
 import { useCountries } from "@/hooks/use-countries";
-import { cn, formatUsd } from "@/lib/utils";
+import { cn, formatIdr } from "@/lib/utils";
 import type { Destination } from "@/types";
 
 export type SearchDestination = Pick<Destination, "code" | "name" | "region" | "capital" | "cities" | "startingPrice">;
@@ -81,7 +81,7 @@ export function DestinationSearch({ destinations, value, onChange, onCommit, cla
             <li key={o.code} id={`${id}-${i}`} role="option" aria-selected={i === index} onMouseEnter={() => setIndex(i)} onMouseDown={(e) => { e.preventDefault(); choose(o); }}
               className={cn("flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-sm", i === index && "bg-surface-2", !o.available && "text-fg-3")}>
               <Flag code={o.code} /><span className="font-semibold">{o.name}</span><span className="text-fg-3">{o.detail}</span>
-              {o.price !== null && <span className="num ml-auto text-link">from {formatUsd(o.price)}</span>}
+              {o.price !== null && <span className="num ml-auto text-link">from {formatIdr(o.price)}</span>}
             </li>
           ))}
           {!options.length && <li className="px-3 py-4 text-sm text-fg-2">No country matches “{text}”. Check the spelling.</li>}

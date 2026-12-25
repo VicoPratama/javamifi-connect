@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Flag, Media } from "@/components/ui/media";
 import { cart } from "@/hooks/use-cart";
-import { cn, formatData, formatDays, formatUsd, plural } from "@/lib/utils";
+import { cn, formatData, formatDays, formatIdr, plural } from "@/lib/utils";
 import { defaultVariant, destinationLabel } from "@/lib/utils/product";
 import type { Product } from "@/types";
 
@@ -22,33 +22,27 @@ export function ProductCard({ product: p }: { product: Product }) {
   const [added, setAdded] = useState(false);
   const soldOut = p.stock === 0;
   const href = `/products/${p.slug}?variant=${v.id}`;
-  const wifi = p.categorySlug === "pocket-wifi";
   const multi = p.destinations.length > 1;
   return (
-    <article data-testid="product-card" className={cn("flex flex-col overflow-hidden rounded-xl border bg-surface transition-shadow duration-200 hover:shadow-lift", wifi && "border-transparent bg-deep text-white")}>
-      <Link href={href} tabIndex={-1} aria-hidden className="relative block h-40 overflow-hidden bg-surface-3">
+    <article data-testid="product-card" className="flex flex-col rounded-xl border bg-surface p-2 transition-shadow duration-200 hover:shadow-lift">
+      <Link href={href} tabIndex={-1} aria-hidden className="relative block h-44 overflow-hidden rounded-lg bg-surface-3">
         <Media src={p.imageUrl} alt="" fill sizes="(min-width:1280px) 460px, (min-width:640px) 50vw, 100vw" className="object-cover" />
-        <span className={cn("absolute inset-0 bg-linear-to-t to-transparent to-70%", wifi ? "from-deep" : "from-navy/60")} />
-        <span className="absolute left-4 top-4 flex gap-2"><Badge tone="white">{p.categoryName}</Badge>{p.badge && <Badge tone="yellow">{p.badge}</Badge>}</span>
-        {!wifi && <span className="absolute bottom-3 left-4 flex items-center gap-2 text-sm font-semibold text-white">{!multi && p.destinations[0] && <Flag code={p.destinations[0].code} />}{destinationLabel(p)}</span>}
+        <span className="absolute left-2 top-2 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[13px] font-semibold leading-none text-navy">{!multi && p.destinations[0] && <Flag code={p.destinations[0].code} />}{destinationLabel(p)}</span>
+        {p.badge && <Badge tone="yellow" className="absolute bottom-2 left-2">{p.badge}</Badge>}
       </Link>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-h-sm font-bold"><Link href={href} className={cn("hover:underline", wifi && "on-dark")}>{p.name}</Link></h3>
-        <p className={cn("mt-0.5 text-sm", wifi ? "text-ice" : "text-fg-2")}>{wifi ? `${destinationLabel(p)}. ${p.tagline}` : p.tagline}</p>
-        <dl className={cn("mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-md border text-sm", wifi ? "border-white/20 bg-white/20" : "bg-line")}>
-          {[["Data", formatData(v.dataGb)], ["Validity", formatDays(v.validityDays)], ["Network", p.networkType ?? "Varies"]].map(([k, val]) => (
-            <div key={k} className={cn("px-3 py-2", wifi ? "bg-deep" : "bg-surface")}><dt className={cn("text-xs", wifi ? "text-ice" : "text-fg-3")}>{k}</dt><dd className="num font-bold">{val}</dd></div>
-          ))}
-        </dl>
-        <p className={cn("mt-3 text-[13px]", wifi ? "text-ice" : "text-fg-3", soldOut && "font-semibold text-danger")}>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="text-title font-extrabold"><Link href={href} className="hover:text-link">{p.name}</Link></h3>
+        <p className="mt-0.5 text-sm text-fg-2">{p.tagline}</p>
+        <p className="mt-3 text-sm"><span className="font-bold">{formatData(v.dataGb)}</span> for {formatDays(v.validityDays)}{p.networkType && `, ${p.networkType}`}</p>
+        <p className={cn("text-[13px] text-fg-2", soldOut && "font-semibold text-danger")}>
           {soldOut ? "Out of stock" : p.stock !== null && p.stock <= 10 ? `Only ${p.stock} left` : `${p.isPhysical ? "Ready for pickup" : "Available now"}, ${plural(p.variants.length, "option")}`}
         </p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <span className="num text-h-md font-bold">{formatUsd(v.price)}</span>
+          <span className="num text-h-sm font-bold text-link">{formatIdr(v.price)}</span>
           <span className="flex gap-2">
-            <Button variant={wifi ? "ghost" : "outline"} size="icon" disabled={soldOut} aria-label={`Add ${p.name} to cart`} className={cn(wifi && "on-dark border border-white/40 text-white hover:bg-white/15 hover:text-white")}
+            <Button variant="soft" size="icon" disabled={soldOut} aria-label={`Add ${p.name} to cart`}
               onClick={() => { addToCart(p, v.id); setAdded(true); setTimeout(() => setAdded(false), 1500); }}>{added ? <Check className="size-4.5" /> : <Plus className="size-4.5" />}</Button>
-            <Button asChild variant={wifi ? "yellow" : "primary"} size="md" className="h-10"><Link href={href}>View plan</Link></Button>
+            <Button asChild className="h-10"><Link href={href}>View plan</Link></Button>
           </span>
         </div>
       </div>

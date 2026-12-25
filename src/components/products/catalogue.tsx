@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Empty } from "@/components/ui/empty";
 import { Checkbox, Input, Select } from "@/components/ui/form";
-import { formatUsd, plural } from "@/lib/utils";
+import { formatIdr, plural } from "@/lib/utils";
 import { DATA_BUCKETS, filterProducts, parseFilters, SORTS, VALIDITY_BUCKETS } from "@/lib/utils/filters";
 import type { Category, Destination, Product } from "@/types";
 import { ProductCard } from "./product-card";
@@ -21,7 +21,7 @@ export function Catalogue({ products, destinations, categories }: { products: Pr
   const filters = useMemo(() => parseFilters(new URLSearchParams(params)), [params]);
   const [text, setText] = useState(filters.search);
   const deferred = useDeferredValue(text);
-  const ceiling = useMemo(() => Math.ceil(Math.max(50, ...products.flatMap((p) => p.variants.map((v) => v.price))) / 10) * 10, [products]);
+  const ceiling = useMemo(() => Math.ceil(Math.max(500_000, ...products.flatMap((p) => p.variants.map((v) => v.price))) / 100_000) * 100_000, [products]);
   const shown = useMemo(() => filterProducts(products, { ...filters, search: deferred }), [products, filters, deferred]);
 
   // Shallow URL updates keep filters shareable without a server round trip.
@@ -51,8 +51,8 @@ export function Catalogue({ products, destinations, categories }: { products: Pr
       <Group title="Validity">{Object.entries(VALIDITY_BUCKETS).map(([k, label]) => <Checkbox key={k} label={label} checked={filters.validity.includes(k)} onChange={() => toggle("validity", filters.validity, k)} />)}</Group>
       <Group title="Maximum price">
         <div className="flex items-center gap-3">
-          <input type="range" min={5} max={ceiling} step={5} aria-label="Maximum price" aria-valuetext={formatUsd(filters.maxPrice ?? ceiling)} value={filters.maxPrice ?? ceiling} onChange={(e) => set({ maxPrice: Number(e.target.value) >= ceiling ? null : e.target.value })} className="h-9 min-w-0 flex-1" />
-          <span className="num w-14 text-right text-sm font-bold">{filters.maxPrice ? `$${filters.maxPrice}` : "Any"}</span>
+          <input type="range" min={50_000} max={ceiling} step={50_000} aria-label="Maximum price" aria-valuetext={formatIdr(filters.maxPrice ?? ceiling)} value={filters.maxPrice ?? ceiling} onChange={(e) => set({ maxPrice: Number(e.target.value) >= ceiling ? null : e.target.value })} className="h-9 min-w-0 flex-1" />
+          <span className="num w-24 text-right text-sm font-bold">{filters.maxPrice ? formatIdr(filters.maxPrice) : "Any"}</span>
         </div>
       </Group>
       <Group title="More">

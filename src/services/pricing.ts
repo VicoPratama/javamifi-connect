@@ -1,9 +1,8 @@
 import "server-only";
-import { usdToIdr } from "@/lib/external-api/fx";
 import { db } from "@/lib/db";
-import { totals, toIdr } from "@/lib/utils/money";
+import { totals } from "@/lib/utils/money";
 import { destinationLabel } from "@/lib/utils/product";
-import { formatUsd } from "@/lib/utils";
+import { formatIdr } from "@/lib/utils";
 import type { CartLine, Quote, QuoteLine } from "@/types";
 import { catalogQueries } from "./catalog";
 
@@ -22,7 +21,7 @@ export async function quoteCart(cart: CartLine[], couponCode?: string | null): P
   for (const line of cart) wanted.set(line.variantId, Math.min(20, (wanted.get(line.variantId) ?? 0) + line.quantity));
 
   const code = couponCode?.trim().toUpperCase() || null;
-  const [products, couponRows, fx] = await Promise.all([
+  const [products, couponRows] = await Promise.all([
     wanted.size ? db.anon((tx) => catalogQueries.productsByVariant(tx, [...wanted.keys()])) : [],
     code
       ? db.service((tx) =>
@@ -34,7 +33,6 @@ export async function quoteCart(cart: CartLine[], couponCode?: string | null): P
           ),
         )
       : [],
-    usdToIdr(),
   ]);
 
   const usedStock = new Map<string, number>();
@@ -72,11 +70,10 @@ export async function quoteCart(cart: CartLine[], couponCode?: string | null): P
     ? "This code is not valid or has expired."
     : applied
       ? `${row.percentOff}% off applied.`
-      : `This code needs a subtotal of at least ${formatUsd(row.minSubtotal)}.`;
+      : `This code needs a subtotal of at least ${formatIdr(row.minSubtotal)}.`;
 
   return {
     lines, removed, ...final,
     coupon: code ? { code, percentOff: row?.percentOff ?? 0, applied, message } : null,
-    charge: { amountIdr: toIdr(final.total, fx.rate), rate: fx.rate, source: fx.source },
   };
 }

@@ -24,7 +24,7 @@ The first request creates an embedded PostgreSQL database in `.data/`, loads the
 
 ## Product concept
 
-Travelers think in trips, not in gigabytes. So the store starts from the destination: pick a country on the map or in search, see what works there, size the plan with the calculator or the assistant, pay, and follow the order. The design uses deep navy, blue and one yellow accent for the action that matters.
+Travelers think in trips, not in gigabytes. So the store starts from the destination: pick a country on the map or in search, see what works there, size the plan with the calculator or the assistant, pay, and follow the order. The design follows the live JavaMifi brand: cyan, yellow and midnight, a rounded typeface and photos of real travelers. Text on cyan and yellow is always dark, because white on that cyan is too faint to read comfortably.
 
 ## Features
 
@@ -90,7 +90,7 @@ The source is named on the page. What can be bought always comes from the store'
 
 ## Payments
 
-Prices are in US dollars. Midtrans charges in rupiah, using the daily ECB reference rate from frankfurter.dev, or `FX_USD_IDR_FALLBACK` when that is unavailable.
+All prices are stored, shown and charged in whole rupiah, so the amount in the cart is the amount Midtrans receives. They are demonstration prices, not official JavaMifi rates.
 
 An order becomes paid only through a verified server-side status: a webhook with a valid SHA-512 signature and matching amount, or a direct status request to Midtrans. The browser redirect is never trusted. Repeated and late notifications are harmless.
 
@@ -211,4 +211,4 @@ npm run build && npm run test:e2e # browser tests, need Google Chrome
 - Dashboard figures separate Midtrans payments from simulated and sample ones.
 - This is not an official JavaMifi website.
 
-**Credits:** destination photos marked in the seed from [Unsplash](https://unsplash.com/license), flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), map shapes from [Natural Earth](https://www.naturalearthdata.com) through world-atlas. Other images come from the assessment's design references. A third-party logo was removed from the Pocket WiFi photo.
+**Credits:** destination and traveler photos from [Unsplash](https://unsplash.com/license), flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), map shapes from [Natural Earth](https://www.naturalearthdata.com) through world-atlas, and the [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c) typeface (SIL Open Font License). Product drawings were made for this project. Other images come from the assessment's design references. A third-party logo was removed from the Pocket WiFi photo.

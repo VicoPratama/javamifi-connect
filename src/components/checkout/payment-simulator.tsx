@@ -3,7 +3,7 @@ import { CircleCheck, CircleX, Clock3, FlaskConical, TimerOff } from "lucide-rea
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, messageOf } from "@/lib/api-client";
-import { formatIdr, formatUsd } from "@/lib/utils";
+import { formatIdr } from "@/lib/utils";
 
 const OUTCOMES = [
   { value: "success", label: "Approve payment", text: "The order becomes paid.", icon: CircleCheck, tone: "text-success" },
@@ -12,7 +12,7 @@ const OUTCOMES = [
   { value: "expire", label: "Let it expire", text: "The order closes and stock is returned.", icon: TimerOff, tone: "text-fg-3" },
 ] as const;
 
-export function PaymentSimulator({ reference, token, total, chargeIdr }: { reference: string; token: string; total: number; chargeIdr: number }) {
+export function PaymentSimulator({ reference, token, total }: { reference: string; token: string; total: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +30,7 @@ export function PaymentSimulator({ reference, token, total, chargeIdr }: { refer
       <div className="p-6 sm:p-8">
         <h1 className="text-h-md font-bold">Choose a payment outcome</h1>
         <p className="mt-2 text-fg-2">This page stands in for Midtrans while no sandbox key is configured. Never enter card details here.</p>
-        <dl className="mt-6 flex items-end justify-between gap-4 rounded-lg bg-surface-2 p-4"><div><dt className="text-[13px] text-fg-2">Order</dt><dd className="num font-bold">{reference}</dd></div><div className="text-right"><dt className="sr-only">Amount</dt><dd className="num text-h-sm font-bold">{formatUsd(total)}</dd><dd className="num text-[13px] text-fg-2">{formatIdr(chargeIdr)}</dd></div></dl>
+        <dl className="mt-6 flex items-end justify-between gap-4 rounded-lg bg-surface-2 p-4"><div><dt className="text-[13px] text-fg-2">Order</dt><dd className="num font-bold">{reference}</dd></div><div className="text-right"><dt className="sr-only">Amount</dt><dd className="num text-h-sm font-bold">{formatIdr(total)}</dd></div></dl>
         <div className="mt-6 grid gap-3">
           {OUTCOMES.map(({ value, label, text, icon: Icon, tone }) => (
             <button key={value} type="button" disabled={busy !== null} aria-busy={busy === value} onClick={() => finish(value)} className="flex items-center gap-4 rounded-lg border p-4 text-left transition-colors hover:border-primary hover:bg-surface-2 disabled:opacity-60">

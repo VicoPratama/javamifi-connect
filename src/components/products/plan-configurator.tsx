@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cart } from "@/hooks/use-cart";
-import { cn, formatData, formatDays, formatUsd } from "@/lib/utils";
+import { cn, formatData, formatDays, formatIdr } from "@/lib/utils";
 import { dataOptions, defaultVariant, destinationLabel, resolveVariant, validityOptions } from "@/lib/utils/product";
 import type { Product } from "@/types";
 import { addToCart } from "./product-card";
@@ -67,11 +67,11 @@ export function PlanConfigurator({ product: p, initialVariant }: { product: Prod
         </div>
         <div className="mt-6 rounded-lg bg-surface-2 p-4">
           <div className="flex items-center justify-between gap-3">
-            <div><p className="font-semibold" data-testid="selected-plan">{formatData(variant.dataGb)}, {formatDays(variant.validityDays)}</p><p className="num text-[13px] text-fg-2">{formatUsd(variant.price)} each</p></div>
+            <div><p className="font-semibold" data-testid="selected-plan">{formatData(variant.dataGb)}, {formatDays(variant.validityDays)}</p><p className="num text-[13px] text-fg-2">{formatIdr(variant.price)} each</p></div>
             <QuantityStepper label="Quantity" value={quantity} onChange={setQuantity} max={max} />
           </div>
         </div>
-        <div className="mt-5 flex items-baseline justify-between"><span className="font-semibold">Total</span><span data-testid="plan-price" aria-live="polite" className="num text-h-lg font-bold text-link">{formatUsd(Math.round(variant.price * quantity * 100) / 100)}</span></div>
+        <div className="mt-5 flex items-baseline justify-between"><span className="font-semibold">Total</span><span data-testid="plan-price" aria-live="polite" className="num text-h-lg font-bold text-link">{formatIdr(Math.round(variant.price * quantity * 100) / 100)}</span></div>
         <div className="mt-4 grid gap-3">
           <Button size="lg" disabled={soldOut} onClick={() => addToCart(p, variant.id, quantity)}><ShoppingBag className="size-4.5" />Add to Cart</Button>
           <Button size="lg" variant="yellow" disabled={soldOut} onClick={() => { cart.add(variant.id, quantity); router.push("/checkout"); }}>Buy Now</Button>

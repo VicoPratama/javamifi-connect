@@ -126,7 +126,7 @@
         20
       ],
       "parameters": {
-        "jsCode": "const { event, emailEnabled, emailFrom } = $input.first().json;\nconst { order } = event;\nconst items = order.items.map((i) => `${i.quantity} x ${i.name}, ${i.dataGb === null ? 'Unlimited' : i.dataGb + ' GB'}, ${i.validityDays} days`);\n\nreturn [{ json: {\n  emailEnabled, emailFrom,\n  reference: order.reference,\n  customerEmail: order.customerEmail,\n  customerName: order.customerName,\n  items,\n  total: order.total.toFixed(2),\n  summary: `${order.reference}: ${items.join(' | ')}. Total USD ${order.total.toFixed(2)}. Payment ${order.paymentStatus}.`,\n} }];"
+        "jsCode": "const { event, emailEnabled, emailFrom } = $input.first().json;\nconst { order } = event;\nconst items = order.items.map((i) => `${i.quantity} x ${i.name}, ${i.dataGb === null ? 'Unlimited' : i.dataGb + ' GB'}, ${i.validityDays} days`);\n\nreturn [{ json: {\n  emailEnabled, emailFrom,\n  reference: order.reference,\n  customerEmail: order.customerEmail,\n  customerName: order.customerName,\n  items,\n  total: new Intl.NumberFormat('id-ID').format(order.total),\n  summary: `${order.reference}: ${items.join(' | ')}. Total Rp ${new Intl.NumberFormat('id-ID').format(order.total)}. Payment ${order.paymentStatus}.`,\n} }];"
       }
     },
     {
@@ -194,7 +194,7 @@
         "toEmail": "={{ $json.customerEmail }}",
         "subject": "=We received your order {{ $json.reference }}",
         "emailFormat": "text",
-        "text": "=Hello {{ $json.customerName }},\n\nThank you. We received your order {{ $json.reference }}.\n\n{{ $json.items.join('\\n') }}\n\nTotal: USD {{ $json.total }}\n\nWe will write again when the payment is confirmed.\n\nJavaMifi Connect",
+        "text": "=Hello {{ $json.customerName }},\n\nThank you. We received your order {{ $json.reference }}.\n\n{{ $json.items.join('\\n') }}\n\nTotal: Rp {{ $json.total }}\n\nWe will write again when the payment is confirmed.\n\nJavaMifi Connect",
         "options": {
           "appendAttribution": false
         }

@@ -8,7 +8,7 @@ import { Field, Input } from "@/components/ui/form";
 import { Segmented } from "@/components/ui/segmented";
 import { FulfillmentBadge, PaymentBadge } from "@/components/ui/status";
 import { api, messageOf, RequestError } from "@/lib/api-client";
-import { cn, formatData, formatDate, formatDateTime, formatDays, formatUsd } from "@/lib/utils";
+import { cn, formatData, formatDate, formatDateTime, formatDays, formatIdr } from "@/lib/utils";
 import { trackSchema } from "@/lib/validation";
 import type { TrackedOrder } from "@/types";
 
@@ -73,10 +73,10 @@ function Result({ order }: { order: TrackedOrder }) {
         )}
         <section aria-labelledby="det" className="rounded-xl border bg-surface p-5 sm:p-6">
           <h3 id="det" className="text-h-sm font-bold">Order details</h3>
-          <ul className="mt-4 grid gap-3 text-sm">{order.items.map((i, n) => <li key={n} className="flex justify-between gap-3"><span><span className="block font-semibold">{i.name}</span><span className="text-fg-2">{formatData(i.dataGb)}, {formatDays(i.validityDays)}, qty {i.quantity}</span></span><span className="num">{formatUsd(i.lineTotal)}</span></li>)}</ul>
+          <ul className="mt-4 grid gap-3 text-sm">{order.items.map((i, n) => <li key={n} className="flex justify-between gap-3"><span><span className="block font-semibold">{i.name}</span><span className="text-fg-2">{formatData(i.dataGb)}, {formatDays(i.validityDays)}, qty {i.quantity}</span></span><span className="num">{formatIdr(i.lineTotal)}</span></li>)}</ul>
           <dl className="mt-4 grid gap-2 border-t pt-4 text-sm">
-            {order.discount > 0 && <div className="flex justify-between text-success"><dt>Discount {order.couponCode}</dt><dd className="num">-{formatUsd(order.discount)}</dd></div>}
-            <div className="flex justify-between font-bold"><dt>Total</dt><dd className="num">{formatUsd(order.total)}</dd></div>
+            {order.discount > 0 && <div className="flex justify-between text-success"><dt>Discount {order.couponCode}</dt><dd className="num">-{formatIdr(order.discount)}</dd></div>}
+            <div className="flex justify-between font-bold"><dt>Total</dt><dd className="num">{formatIdr(order.total)}</dd></div>
             <div className="flex justify-between"><dt className="text-fg-2">Destination</dt><dd>{order.destination}</dd></div>
             {order.travelDate && <div className="flex justify-between"><dt className="text-fg-2">Departure</dt><dd>{formatDate(order.travelDate)}</dd></div>}
             {order.payment?.provider === "mock" && <div className="flex justify-between"><dt className="text-fg-2">Payment</dt><dd>Simulated</dd></div>}

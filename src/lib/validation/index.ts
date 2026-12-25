@@ -53,7 +53,7 @@ export const requirementsSchema = z.object({
   travelers: z.number().int().min(1).max(20).nullable().default(null),
   usage: z.array(z.enum(USAGE_KEYS)).default([]),
   dataGb: z.number().positive().max(500).nullable().default(null),
-  budgetUsd: z.number().positive().max(10000).nullable().default(null),
+  budgetIdr: z.number().positive().max(100_000_000).nullable().default(null),
 });
 export type Requirements = z.infer<typeof requirementsSchema>;
 export const assistantSchema = z.object({
@@ -75,7 +75,7 @@ export const variantSchema = z.object({
   id: z.uuid().nullish(),
   dataGb: z.coerce.number().positive("Data must be above 0.").max(9999).nullable(),
   validityDays: z.coerce.number().int().min(1, "At least 1 day.").max(365, "At most 365 days."),
-  price: z.coerce.number().positive("Enter a price above 0.").max(99999).multipleOf(0.01, "Use at most two decimals."),
+  price: z.coerce.number().positive("Enter a price above 0.").max(99_999_999).int("Use whole rupiah."),
   isDefault: z.boolean().default(false),
 });
 export const productSchema = z.object({

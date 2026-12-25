@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api, messageOf } from "@/lib/api-client";
-import { formatData, formatDays, formatUsd } from "@/lib/utils";
+import { formatData, formatDays, formatIdr } from "@/lib/utils";
 import type { PaymentStart } from "@/services/payments";
 import type { PaymentStatus, TrackedOrder } from "@/types";
 import { Stepper } from "./stepper";
@@ -72,8 +72,8 @@ export function PaymentResult({ order, token, startFailed }: { order: TrackedOrd
           </div>
         </div>
         <div className="border-t bg-surface-2 p-6 sm:px-10">
-          <dl className="flex flex-wrap justify-between gap-4"><div><dt className="text-[13px] text-fg-2">Order reference</dt><dd data-testid="order-reference" className="num text-title font-bold">{order.reference}</dd></div><div><dt className="text-[13px] text-fg-2">Track with</dt><dd className="font-semibold">{order.email}</dd></div><div><dt className="text-[13px] text-fg-2">Total</dt><dd className="num text-title font-bold">{formatUsd(order.total)}</dd></div></dl>
-          <ul className="mt-5 grid gap-2 border-t border-line-strong pt-4 text-sm">{order.items.map((i, n) => <li key={n} className="flex justify-between gap-4"><span>{i.quantity} × {i.name}, {formatData(i.dataGb)}, {formatDays(i.validityDays)}</span><span className="num">{formatUsd(i.lineTotal)}</span></li>)}</ul>
+          <dl className="flex flex-wrap justify-between gap-4"><div><dt className="text-[13px] text-fg-2">Order reference</dt><dd data-testid="order-reference" className="num text-title font-bold">{order.reference}</dd></div><div><dt className="text-[13px] text-fg-2">Track with</dt><dd className="font-semibold">{order.email}</dd></div><div><dt className="text-[13px] text-fg-2">Total</dt><dd className="num text-title font-bold">{formatIdr(order.total)}</dd></div></dl>
+          <ul className="mt-5 grid gap-2 border-t border-line-strong pt-4 text-sm">{order.items.map((i, n) => <li key={n} className="flex justify-between gap-4"><span>{i.quantity} × {i.name}, {formatData(i.dataGb)}, {formatDays(i.validityDays)}</span><span className="num">{formatIdr(i.lineTotal)}</span></li>)}</ul>
         </div>
       </section>
     </div>

@@ -9,7 +9,7 @@ import { Input, Select } from "@/components/ui/form";
 import { PaymentBadge, paymentLabel } from "@/components/ui/status";
 import { appUrl, modes } from "@/config/env";
 import { requireAdminPage } from "@/lib/auth/page";
-import { formatDateTime, formatIdr, formatUsd } from "@/lib/utils";
+import { formatDateTime, formatIdr } from "@/lib/utils";
 import { listPayments } from "@/services/admin";
 import { PAYMENT_STATUSES } from "@/types";
 
@@ -34,8 +34,8 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         <Button type="submit" variant="soft">Filter</Button>
       </form>
       {payments.length ? (
-        <Table label="Transactions" minWidth="min-w-[960px]" head={["Transaction", "Order", "Provider", "Status", "Charged", "Value", "Created"]}>
-          {payments.map((p) => <tr key={p.id}><Td className="num">{p.transactionRef}{p.providerTransactionId && <span className="block text-[13px] text-fg-3">{p.providerTransactionId}</span>}</Td><Td><Link href={`/admin/orders/${p.orderId}`} className="num font-bold text-link hover:underline">{p.orderReference}</Link></Td><Td>{p.provider === "midtrans" ? "Midtrans" : <Badge tone="yellow">{p.isDemo ? "Sample" : "Simulator"}</Badge>}</Td><Td><PaymentBadge status={p.status} /></Td><Td className="num">{formatIdr(p.chargeAmount)}</Td><Td className="num">{formatUsd(p.amount)}</Td><Td className="whitespace-nowrap text-fg-2">{formatDateTime(p.createdAt)}</Td></tr>)}
+        <Table label="Transactions" minWidth="min-w-[960px]" head={["Transaction", "Order", "Provider", "Status", "Amount", "Created"]}>
+          {payments.map((p) => <tr key={p.id}><Td className="num">{p.transactionRef}{p.providerTransactionId && <span className="block text-[13px] text-fg-3">{p.providerTransactionId}</span>}</Td><Td><Link href={`/admin/orders/${p.orderId}`} className="num font-bold text-link hover:underline">{p.orderReference}</Link></Td><Td>{p.provider === "midtrans" ? "Midtrans" : <Badge tone="yellow">{p.isDemo ? "Sample" : "Simulator"}</Badge>}</Td><Td><PaymentBadge status={p.status} /></Td><Td className="num">{formatIdr(p.chargeAmount)}</Td><Td className="whitespace-nowrap text-fg-2">{formatDateTime(p.createdAt)}</Td></tr>)}
         </Table>
       ) : <Empty icon={CreditCard} title="No transactions found" text="Change the filters, or complete a test checkout." />}
       <h2 className="mb-4 mt-10 text-title font-bold">Notification log</h2>

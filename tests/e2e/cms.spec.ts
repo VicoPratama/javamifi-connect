@@ -23,7 +23,7 @@ test.describe("administrator", () => {
 
   test("dashboard and every section load", async ({ page }) => {
     await open(page, "/admin");
-    await expect(page.getByTestId("revenue")).toContainText("$");
+    await expect(page.getByTestId("revenue")).toContainText("Rp ");
     for (const name of ["Orders", "Payments", "Products", "Destinations", "Categories", "Content", "Automation"]) {
       await page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name }).click();
       await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
@@ -36,7 +36,7 @@ test.describe("administrator", () => {
     await expect(page.getByLabel("Slug")).toHaveValue(slug);
     await page.getByLabel("Tagline").fill("Created by an automated test");
     await page.getByLabel("Description").fill("A plan that exists only while the test runs.");
-    await page.getByLabel("Price (USD)").fill("12.5");
+    await page.getByLabel("Price (Rp)").fill("200000");
     await page.getByLabel("Status").selectOption("active");
     await page.getByLabel("Highlights").fill("One\nTwo");
     await page.getByLabel("Activation steps").fill("Scan");
@@ -45,14 +45,14 @@ test.describe("administrator", () => {
     await page.getByRole("button", { name: "Create product" }).click();
     await expect(page).toHaveURL(/\/admin\/products$/);
     await open(page, `/products/${slug}`);
-    await expect(page.getByTestId("plan-price")).toHaveText("$12.50");
+    await expect(page.getByTestId("plan-price")).toHaveText("Rp 200.000");
     await open(page, "/admin/products");
     await page.getByRole("link", { name: `Edit ${name}` }).click();
-    await page.getByLabel("Price (USD)").fill("9.75");
+    await page.getByLabel("Price (Rp)").fill("156000");
     await page.getByRole("button", { name: "Save product" }).click();
     await expect(page).toHaveURL(/\/admin\/products$/);
     await open(page, `/products/${slug}`);
-    await expect(page.getByTestId("plan-price")).toHaveText("$9.75");
+    await expect(page.getByTestId("plan-price")).toHaveText("Rp 156.000");
     await open(page, "/admin/products");
     await page.getByRole("button", { name: `Delete ${name}` }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();

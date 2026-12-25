@@ -9,13 +9,13 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Media } from "@/components/ui/media";
 import { USAGE_LABELS, type UsageKey } from "@/lib/ai/usage";
 import { api, messageOf } from "@/lib/api-client";
-import { cn, formatData, formatDays, formatUsd } from "@/lib/utils";
+import { cn, formatData, formatDays, formatIdr } from "@/lib/utils";
 import type { Requirements } from "@/lib/validation";
 import type { AssistantReply } from "@/services/assistant";
 
 type Message = { id: number; from: "user"; text: string } | { id: number; from: "assistant"; reply: AssistantReply } | { id: number; from: "error"; text: string; retry: string };
 
-const PROMPTS = ["I'm traveling to Japan for 7 days. I use Google Maps, Instagram and video calls.", "4 people going to Singapore for 5 days, we want to share one connection.", "Remote work in Australia for 30 days with a budget of $60."];
+const PROMPTS = ["I'm traveling to Japan for 7 days. I use Google Maps, Instagram and video calls.", "4 people going to Singapore for 5 days, we want to share one connection.", "Remote work in Australia for 30 days with a budget of Rp 1.000.000."];
 
 function Recommendation({ r }: { r: AssistantReply["recommendations"][number] }) {
   return (
@@ -26,7 +26,7 @@ function Recommendation({ r }: { r: AssistantReply["recommendations"][number] })
         <p className="num text-sm text-link">{formatData(r.dataGb)}, {formatDays(r.validityDays)}{r.quantity > 1 && ` × ${r.quantity}`}</p>
         <p className="mt-2 text-sm text-fg-2">{r.reason}</p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-          <span className="num text-title font-bold">{formatUsd(r.total)}</span>
+          <span className="num text-title font-bold">{formatIdr(r.total)}</span>
           <span className="flex gap-2"><Button size="icon-sm" variant="soft" aria-label={`Add ${r.name} to cart`} onClick={() => addToCart(r, r.variantId, r.quantity)}><ShoppingBag className="size-4" /></Button><Button asChild size="sm"><Link href={`/products/${r.slug}?variant=${r.variantId}`}>View <ArrowRight className="size-3.5" /></Link></Button></span>
         </div>
       </div>
@@ -68,7 +68,7 @@ export function Assistant({ destinations, engine }: { destinations: { code: stri
         destination: destinations.find((d) => d.code === known.destinationCode)?.name ?? t.destination,
         days: known.days ? String(known.days) : t.days,
         travelers: known.travelers ? String(known.travelers) : t.travelers,
-        budget: known.budgetUsd ? String(known.budgetUsd) : t.budget,
+        budget: known.budgetIdr ? String(known.budgetIdr) : t.budget,
       }));
       if (known.usage.length) setUsage(known.usage);
       setMessages((m) => [...m, { id: nextId.current++, from: "assistant", reply }]);
@@ -85,7 +85,7 @@ export function Assistant({ destinations, engine }: { destinations: { code: stri
           e.preventDefault();
           const activities = usage.map((u) => USAGE_LABELS[u].toLowerCase()).join(", ");
           const people = Number(trip.travelers);
-          void send(`${trip.destination} for ${trip.days} days, ${people} ${people === 1 ? "person" : "people"}. I use ${activities || "maps"}.${trip.budget ? ` My budget is $${trip.budget}.` : ""}`, undefined);
+          void send(`${trip.destination} for ${trip.days} days, ${people} ${people === 1 ? "person" : "people"}. I use ${activities || "maps"}.${trip.budget ? ` My budget is ${formatIdr(Number(trip.budget))}.` : ""}`, undefined);
         }}>
           <h2 className="flex items-center gap-2 text-h-sm font-bold"><ListChecks className="size-5 text-link" aria-hidden />Trip details</h2>
           <p className="mt-1 text-sm text-fg-2">Prefer a form? Fill this in and get plans directly.</p>
@@ -98,7 +98,7 @@ export function Assistant({ destinations, engine }: { destinations: { code: stri
             <fieldset><legend className="mb-2 text-[13px] font-semibold">What you use online</legend>
               <div className="flex flex-wrap gap-2">{(Object.keys(USAGE_LABELS) as UsageKey[]).map((k) => <button key={k} type="button" aria-pressed={usage.includes(k)} onClick={() => setUsage((u) => (u.includes(k) ? u.filter((x) => x !== k) : [...u, k]))} className={cn("h-9 rounded-full border px-3 text-[13px] font-semibold text-fg-2 transition-colors hover:border-primary", usage.includes(k) && "border-primary bg-primary text-white")}>{USAGE_LABELS[k]}</button>)}</div>
             </fieldset>
-            <Field label="Budget in USD (optional)">{(p) => <Input {...p} type="number" inputMode="numeric" min={1} max={10000} value={trip.budget} onChange={(e) => setTrip({ ...trip, budget: e.target.value })} placeholder="30" />}</Field>
+            <Field label="Budget in rupiah (optional)">{(p) => <Input {...p} type="number" inputMode="numeric" min={10000} max={100000000} step={1000} value={trip.budget} onChange={(e) => setTrip({ ...trip, budget: e.target.value })} placeholder="500000" />}</Field>
             <Button type="submit" disabled={busy}>Find matching plans</Button>
           </div>
         </form>

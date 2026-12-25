@@ -25,8 +25,8 @@ async function order(over: Record<string, unknown> = {}, quantity = 1) {
   const p = await one<{ id: string; variant: string }>("select p.id, v.id as variant from public.products p join public.product_variants v on v.product_id = p.id and v.is_default where p.slug = 'japan-pocket-wifi'");
   const ref = `JM-T-${randomUUID().slice(0, 8).toUpperCase()}`;
   const payload = { reference: ref, idempotency_key: randomUUID(), user_id: customer, customer_name: "C", customer_email: "c@example.com", customer_phone: "+620000000", destination: "Japan", travel_date: null,
-    payment_method: "card", subtotal: 38.5, discount: 0, total: 38.5, coupon_code: null, provider: "midtrans", transaction_ref: `${ref}-1`, charge_amount: 700000, fx_rate: 18000, fx_source: "test",
-    items: [{ product_id: p.id, variant_id: p.variant, product_name: "Japan Pocket WiFi", category_slug: "pocket-wifi", destination: "Japan", image_url: "/x", data_gb: null, validity_days: 7, unit_price: 38.5, quantity, activation_steps: [] }], ...over };
+    payment_method: "card", subtotal: 616000, discount: 0, total: 616000, coupon_code: null, provider: "midtrans", transaction_ref: `${ref}-1`, charge_amount: 616000, fx_rate: 1, fx_source: "test",
+    items: [{ product_id: p.id, variant_id: p.variant, product_name: "Japan Pocket WiFi", category_slug: "pocket-wifi", destination: "Japan", image_url: "/x", data_gb: null, validity_days: 7, unit_price: 616000, quantity, activation_steps: [] }], ...over };
   const { r } = await one<{ r: { order_id: string; replayed: boolean } }>("select public.create_order($1::text::jsonb) as r", [JSON.stringify(payload)]);
   return { ...r, payload };
 }

@@ -5,7 +5,7 @@ import { PlansByCategory } from "@/components/products/plans-by-category";
 import { Badge } from "@/components/ui/badge";
 import { Flag, Media } from "@/components/ui/media";
 import { getCountry } from "@/lib/external-api/countries";
-import { formatUsd } from "@/lib/utils";
+import { formatIdr } from "@/lib/utils";
 import { getDestination, getProducts } from "@/services/catalog";
 
 type Props = { params: Promise<{ countryCode: string }> };
@@ -43,7 +43,7 @@ export default async function DestinationPage({ params }: Props) {
               <h1 className="flex items-center gap-4 text-display-lg font-extrabold lg:text-display-xl"><Flag code={d.code} className="h-8 w-auto rounded-sm lg:h-12" />{d.name}</h1>
               <p className="mt-3 text-lg text-ice">{d.headline}</p>
             </div>
-            {d.startingPrice !== null && <p className="rounded-lg border border-yellow/40 bg-navy/85 px-5 py-3 text-sm text-ice">Plans from<span className="num block text-h-lg font-bold text-yellow">{formatUsd(d.startingPrice)}</span></p>}
+            {d.startingPrice !== null && <p className="rounded-lg border border-yellow/40 bg-navy/85 px-5 py-3 text-sm text-ice">Plans from<span className="num block text-h-lg font-bold text-yellow">{formatIdr(d.startingPrice)}</span></p>}
           </div>
         </div>
       </section>

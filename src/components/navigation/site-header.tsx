@@ -37,7 +37,7 @@ export function SiteHeader({ account }: { account: Account }) {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-surface">
-      <div className="page flex h-18 items-center justify-between gap-4 lg:h-20">
+      <div className="page flex h-16 items-center justify-between gap-4 lg:h-18">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => (

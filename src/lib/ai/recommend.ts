@@ -1,6 +1,6 @@
 import type { Product, Variant } from "@/types";
 import type { Requirements } from "@/lib/validation";
-import { formatData, formatDays, formatUsd, plural } from "@/lib/utils";
+import { formatData, formatDays, formatIdr, plural } from "@/lib/utils";
 import { estimateTrip } from "./usage";
 
 export interface Recommendation {
@@ -47,13 +47,13 @@ export function recommend(products: Product[], req: Requirements, limit = 3): Re
       if (product.stock !== null && product.stock < quantity) return [];
       const pick = pickVariant(product, shared ? total : perPerson, days);
       if (!pick) return [];
-      const cost = Math.round(pick.variant.price * quantity * 100) / 100;
+      const cost = pick.variant.price * quantity;
       let score = pick.covers ? 100 : 40;
-      score -= Math.min(60, cost * 0.6); // value for money for the whole group
+      score -= Math.min(60, cost / 27_000); // value for money for the whole group
       if (shared) score += travelers >= 3 ? 25 : req.usage.includes("work") ? 0 : -15;
       if (product.categorySlug === "esim") score += travelers <= 2 ? 15 : 0;
       if (product.destinations.length === 1) score += 6;
-      if (req.budgetUsd && cost > req.budgetUsd) score -= 50;
+      if (req.budgetIdr && cost > req.budgetIdr) score -= 50;
       return [{ product, ...pick, quantity, cost, shared, score }];
     })
     .sort((a, b) => b.score - a.score || a.cost - b.cost);
@@ -69,7 +69,7 @@ export function recommend(products: Product[], req: Requirements, limit = 3): Re
         ? `One device connects up to 5 people${quantity > 1 ? `, so you need ${quantity}` : ""}.`
         : quantity > 1 ? `Priced for ${plural(quantity, "traveler")}, one plan each.` : product.categorySlug === "esim" ? "Installs from a QR code before you fly." : "Works in phones without eSIM.",
     ];
-    if (req.budgetUsd) parts.push(cost <= req.budgetUsd ? `Within your ${formatUsd(req.budgetUsd)} budget.` : `Above your ${formatUsd(req.budgetUsd)} budget.`);
+    if (req.budgetIdr) parts.push(cost <= req.budgetIdr ? `Within your ${formatIdr(req.budgetIdr)} budget.` : `Above your ${formatIdr(req.budgetIdr)} budget.`);
     return {
       productId: product.id, variantId: variant.id, slug: product.slug, name: product.name, categoryName: product.categoryName,
       imageUrl: product.imageUrl, dataGb: variant.dataGb, validityDays: variant.validityDays, quantity, price: variant.price, total: cost,

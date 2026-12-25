@@ -37,5 +37,5 @@ new_orders as (
   select id, 'order.created', 'Sample order created by the seed script.', created_at from new_orders
 )
 insert into public.payments (order_id, provider, transaction_ref, amount, charge_amount, fx_rate, fx_source, status, payment_type, paid_at, created_at)
-select id, 'mock', reference || '-P1', total, round(total * 16000), 16000, 'sample', payment_status, 'simulated', paid_at, created_at
+select id, 'mock', reference || '-P1', total, total, 1, 'sample', payment_status, 'simulated', paid_at, created_at
 from new_orders;

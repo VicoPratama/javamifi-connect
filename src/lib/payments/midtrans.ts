@@ -36,7 +36,7 @@ export async function createSnapTransaction(input: SnapInput): Promise<{ token: 
       cache: "no-store",
       body: JSON.stringify({
         transaction_details: { order_id: input.transactionRef, gross_amount: input.amountIdr },
-        // One line equal to gross_amount: per-item IDR rounding could otherwise break the sum check.
+        // One line equal to gross_amount: a coupon discount would otherwise break the sum check.
         item_details: [{ id: input.orderReference, price: input.amountIdr, quantity: 1, name: `JavaMifi order ${input.orderReference}`.slice(0, 50) }],
         customer_details: { first_name: input.customer.name, email: input.customer.email, phone: input.customer.phone },
         enabled_payments: ENABLED[input.method],

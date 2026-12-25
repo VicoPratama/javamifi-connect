@@ -7,7 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Empty } from "@/components/ui/empty";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Flag, Media } from "@/components/ui/media";
-import { formatUsd, plural } from "@/lib/utils";
+import { formatIdr, plural } from "@/lib/utils";
 import { REGIONS, type Destination } from "@/types";
 import { DeleteButton, ImageField, lines, PageHead, Table, Td, useSave } from "./parts";
 
@@ -55,7 +55,7 @@ export function DestinationsManager({ destinations }: { destinations: Destinatio
           {rows.map((d) => (
             <tr key={d.id} className="transition-colors hover:bg-surface-2">
               <Td><span className="flex items-center gap-3"><span className="relative h-11 w-14 shrink-0 overflow-hidden rounded-sm bg-surface-3"><Media src={d.imageUrl} alt="" fill sizes="84px" className="object-cover" /></span><span><span className="flex items-center gap-2 font-bold"><Flag code={d.code} />{d.name}</span><span className="text-[13px] text-fg-3">{d.networkProvider ?? "No network set"}</span></span></span></Td>
-              <Td>{d.region}</Td><Td className="num">{d.productCount}</Td><Td className="num">{d.startingPrice === null ? "None" : formatUsd(d.startingPrice)}</Td>
+              <Td>{d.region}</Td><Td className="num">{d.productCount}</Td><Td className="num">{d.startingPrice === null ? "None" : formatIdr(d.startingPrice)}</Td>
               <Td><span className="flex gap-1.5">{d.isFeatured && <Badge>Featured</Badge>}{d.isPopular && <Badge tone="yellow">Popular</Badge>}</span></Td><Td><Badge tone={d.status === "active" ? "success" : "neutral"} className="capitalize">{d.status}</Badge></Td>
               <Td className="whitespace-nowrap text-right"><Button variant="ghost" size="icon-sm" aria-label={`Edit ${d.name}`} onClick={() => setEditing(d)}><Pencil className="size-4" /></Button><DeleteButton url={`/api/admin/destinations/${d.id}`} name={d.name} /></Td>
             </tr>

@@ -5,13 +5,12 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,color,border-color,transform,box-shadow] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:opacity-55 aria-busy:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold transition-[background-color,color,border-color,transform,box-shadow] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:opacity-55 aria-busy:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary: "bg-sky text-navy hover:bg-[#3cc4f7]",
         yellow: "on-dark bg-yellow text-navy hover:bg-[#fff04d]",
-        white: "bg-white text-navy hover:bg-ice focus-visible:outline-navy",
         navy: "bg-navy text-white hover:bg-deep dark:bg-surface-3 dark:hover:bg-line-strong",
         outline: "border border-line-strong bg-surface text-fg hover:border-primary hover:text-link",
         soft: "bg-surface-2 text-fg hover:bg-surface-3",

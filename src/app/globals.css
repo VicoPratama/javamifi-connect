@@ -122,12 +122,12 @@
   --color-ice: #d9eefa;
 
   --font-sans: var(--font-instrument), system-ui, sans-serif;
-  --font-display: var(--font-rounded), var(--font-instrument), sans-serif;
+  --font-display: var(--font-jakarta), var(--font-instrument), sans-serif;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 26px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
 
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
@@ -156,6 +156,14 @@
   }
   --animate-fade: fade 0.18s ease-out both;
   @keyframes fade { from { opacity: 0; } }
+  --animate-cloud: cloud 30s ease-in-out infinite alternate;
+  @keyframes cloud { from { transform: translateX(-3rem); } to { transform: translateX(3rem); } }
+  --animate-cross: cross 34s linear 2s infinite;
+  @keyframes cross { to { transform: translateX(calc(100vw + 24rem)); } }
+  --animate-orbit: orbit 160s linear infinite;
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  --animate-pop: pop 0.5s 0.55s cubic-bezier(0.2, 0, 0, 1) both;
+  @keyframes pop { from { opacity: 0; scale: 0.4; } }
   --animate-draw: draw 0.7s cubic-bezier(0.2, 0, 0, 1) both;
   @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   --animate-beacon: beacon 2.6s ease-in-out infinite;
@@ -199,3 +207,6 @@
   html { scroll-behavior: auto; }
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* The globe's pause button also stops the sky behind it. */
+section:has([data-paused]) .sky-move { animation-play-state: paused; }

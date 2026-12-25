@@ -264,6 +264,6 @@ insert into public.banners (title, body, cta_label, cta_href, coupon_code, sort_
   ('Travelling as a group?', 'Orders from Rp 1.000.000 save 20% with this demo code.', 'See Pocket WiFi', '/products?category=pocket-wifi', 'GROUP20', 2);
 
 insert into public.site_content (key, value) values
-  ('hero', '{"headline": "Your World.", "headlineAccent": "Your Connection.", "subtext": "Discover travel connectivity solutions and stay connected wherever your journey takes you.", "imageUrl": "https://images.unsplash.com/photo-1600657644140-aa5b5e003829?auto=format&fit=crop&w=1600&q=80"}'::jsonb),
+  ('hero', '{"headline": "Your World.", "headlineAccent": "Your Connection.", "subtext": "Discover travel connectivity solutions and stay connected wherever your journey takes you.", "imageUrl": "https://images.unsplash.com/photo-1758652921017-eec74f770f37?auto=format&fit=crop&w=1600&q=80"}'::jsonb),
   ('footer', '{"tagline": "Beyond connectivity. eSIM, Pocket WiFi and Travel SIM plans for wherever you are headed.", "note": "Demonstration build for a technical assessment. Catalogue, prices and testimonials are sample data."}'::jsonb),
   ('testimonials', '[{"quote": "I installed the eSIM at the gate and had maps open before baggage claim.", "name": "Sample traveler A", "context": "Japan Travel eSIM"}, {"quote": "One hotspot for four of us, and nobody argued about whose phone was the router.", "name": "Sample traveler B", "context": "Global Pocket WiFi"}]'::jsonb);

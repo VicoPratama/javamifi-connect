@@ -105,7 +105,7 @@ test("mobile menu navigates", async ({ page }) => {
 });
 test("homepage photos have enough pixels for the size they are drawn at", async ({ page }) => {
   await open(page, "/");
-  for (const name of ["Japan, eSIM", "Singapore, eSIM"]) {
+  for (const name of ["Japan, Asia", "Singapore, Asia"]) {
     const photo = page.getByRole("img", { name }).first();
     await photo.scrollIntoViewIfNeeded();
     await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
@@ -123,4 +123,53 @@ test("assistant form follows the chat", async ({ page }) => {
   await expect(page.getByTestId("assistant-reply").last()).toBeVisible();
   await expect(page.getByLabel("Travelers")).toHaveValue("4");
   await expect(page.getByLabel("Days")).toHaveValue("5");
+});
+test("trip planner prices the whole group in rupiah and opens the chosen plan", async ({ page }) => {
+  await open(page, "/");
+  const planner = page.getByTestId("trip-planner");
+  await planner.getByLabel("Destination").selectOption("JP");
+  await planner.getByLabel("Travelers").selectOption("4");
+  const first = planner.getByRole("listitem").first();
+  await expect(first).toContainText("Pocket WiFi");
+  await expect(first).toContainText("Rp 616.000");
+  await expect(first).toContainText("Rp 154.000 per person");
+  await planner.getByLabel("Trip length").selectOption("30");
+  await expect(planner.getByRole("listitem").first()).toContainText("eSIM");
+  await planner.getByRole("listitem").first().getByRole("link").click();
+  await expect(page).toHaveURL(/\/products\/japan-travel-esim\?variant=/);
+});
+test("the globe chooses a destination, turns by dragging and can be paused", async ({ page }) => {
+  await open(page, "/");
+  const globe = page.getByTestId("globe"), destination = page.getByTestId("trip-planner").getByLabel("Destination");
+  await destination.selectOption("JP");
+  await expect(globe.getByRole("link", { name: /Japan/ })).toBeVisible();
+  await page.waitForTimeout(1800); // the turn to Japan
+  await globe.getByRole("button", { name: "Pause animation" }).click();
+  const thailand = globe.locator('[data-place="TH"]');
+  await expect(thailand.locator("span").first()).toBeVisible();
+  const before = await thailand.getAttribute("style");
+  await page.waitForTimeout(300);
+  expect(await thailand.getAttribute("style")).toBe(before); // paused
+  const box = (await globe.boundingBox())!;
+  const x = box.x + box.width * 0.62, y = box.y + box.height * 0.6;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 60, y, { steps: 6 });
+  await page.mouse.up();
+  const left = (style: string | null) => Number(/translate\(([\d.-]+)px/.exec(style ?? "")![1]);
+  const shift = left(before) - left(await thailand.getAttribute("style"));
+  expect(shift).toBeGreaterThan(30); // follows the pointer, without running ahead of it
+  expect(shift).toBeLessThan(110);
+  await expect(destination).toHaveValue("JP"); // dragging never chooses
+  await page.waitForTimeout(1200); // the spin settles
+  await thailand.locator("span").first().click();
+  await expect(destination).toHaveValue("TH");
+  await expect(globe.getByRole("link", { name: /Thailand/ })).toBeVisible();
+});
+test("a question typed on the homepage reaches the assistant", async ({ page }) => {
+  await open(page, "/");
+  await page.getByRole("textbox", { name: "Describe your trip" }).fill("Japan for 7 days, maps");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/travel-assistant\?q=/);
+  await expect(page.getByRole("textbox").first()).toHaveValue("Japan for 7 days, maps");
 });

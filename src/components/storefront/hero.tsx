@@ -1,68 +1,95 @@
 "use client";
-import { ArrowRight, CardSim, QrCode, Router } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { DestinationSearch, type SearchChoice } from "@/components/destinations/destination-search";
-import { PhoneArt, Rings } from "@/components/products/product-art";
-import { Button } from "@/components/ui/button";
-import { Media } from "@/components/ui/media";
-import { Segmented } from "@/components/ui/segmented";
+import { ArrowRight, CardSim, ChevronDown, QrCode, Router } from "lucide-react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useId, useState, type ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { formatData, formatIdr, plural } from "@/lib/utils";
+import { GB_PER_DAY, planTrip, type TripPlan } from "@/lib/utils/trip";
 import type { Destination, SiteContent } from "@/types";
-import { PopularDestinations } from "./destination-showcase";
+import { Orbits, Sky } from "./sky";
 
-const CATEGORIES = [
-  { value: "esim", label: <><QrCode className="size-4" />eSIM</> },
-  { value: "pocket-wifi", label: <><Router className="size-4" />Pocket WiFi</> },
-  { value: "travel-sim", label: <><CardSim className="size-4" />Travel SIM</> },
-];
-const DURATIONS = [{ value: "short", label: "7 days" }, { value: "medium", label: "15 days" }, { value: "long", label: "30 days" }];
+/** Loaded after the page is readable. A plain blue circle holds its place until then. */
+const Globe = dynamic(() => import("./globe"), { ssr: false });
 
-export function Hero({ content, destinations }: { content: SiteContent["hero"]; destinations: Destination[] }) {
-  const router = useRouter();
-  const [category, setCategory] = useState("esim");
-  const [duration, setDuration] = useState("short");
-  const [choice, setChoice] = useState<SearchChoice | null>(null);
+const TYPE = {
+  esim: { label: "eSIM", icon: QrCode, each: "each", note: "installed by QR code" },
+  "travel-sim": { label: "Travel SIM", icon: CardSim, each: "each", note: "a card for unlocked phones" },
+  "pocket-wifi": { label: "Pocket WiFi", icon: Router, each: "shared", note: "one device for up to 5 people" },
+} as const;
+const DAYS = [3, 5, 7, 10, 15, 30];
+const PEOPLE = [1, 2, 3, 4, 5];
 
-  const search = () => {
-    if (choice && !choice.available) return;
-    const q = new URLSearchParams({ category, validity: duration });
-    if (choice) q.set("destination", choice.code);
-    router.push(`/products?${q}`);
-  };
+/** A select that reads as a word in the sentence. */
+function Blank({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: ReactNode }) {
+  const id = useId();
+  return (
+    <span className="relative inline-flex items-center">
+      <label htmlFor={id} className="sr-only">{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)}
+        className="appearance-none rounded-sm border-b-2 border-sky bg-primary-soft py-1 pl-2.5 pr-8 font-bold text-on-primary-soft transition-colors [field-sizing:content] hover:bg-surface-3 [&>option]:bg-surface [&>option]:text-base [&>option]:font-normal [&>option]:text-fg">
+        {children}
+      </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-2 size-4.5 text-on-primary-soft" />
+    </span>
+  );
+}
+
+/** The first screen answers one question: what does this trip cost, for all of us, with each product? */
+export function Hero({ content, destinations, plans }: { content: SiteContent["hero"]; destinations: Destination[]; plans: TripPlan[] }) {
+  const [code, setCode] = useState(destinations[0]?.code ?? "");
+  const [days, setDays] = useState(7);
+  const [people, setPeople] = useState(2);
+  const place = destinations.find((d) => d.code === code);
+  const options = place ? planTrip(plans, code, days, people) : [];
 
   return (
-    <section>
-      <div className="relative isolate overflow-hidden bg-sky text-navy">
-        <Rings className="-left-24 -top-10 -z-10 size-[34rem] -scale-x-100 text-white/15" />
-        <div className="page grid lg:min-h-[31rem] lg:grid-cols-12 lg:items-center">
-          <div className="relative z-10 pb-8 pt-12 lg:col-span-6 lg:pb-32 lg:pt-14">
-            <h1 className="animate-rise text-[2.625rem] leading-[1.08] sm:text-display-lg xl:text-[4.25rem]">
-              <span className="block font-normal">{content.headline}</span>
-              <span className="block font-extrabold">{content.headlineAccent}</span>
-            </h1>
-            <p className="mt-5 max-w-md animate-rise text-lg leading-relaxed [animation-delay:70ms]">{content.subtext}</p>
-          </div>
-        </div>
-        <div className="relative h-72 sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:-z-10 lg:h-auto lg:w-[60%]">
-          <Media src={content.imageUrl} alt="" fill preload sizes="(min-width:1024px) max(62vw, 940px), max(100vw, 580px)" className="object-cover object-[50%_30%]" />
-          <div className="absolute inset-0 bg-linear-to-b from-sky to-transparent to-25% lg:bg-linear-to-r lg:to-45%" />
-          <PhoneArt className="absolute bottom-14 right-[4%] h-48 rotate-6 sm:h-72 lg:bottom-28 lg:right-[7%] lg:h-80" />
-        </div>
+    <section className="relative isolate overflow-hidden bg-sky pb-10 text-navy lg:pb-20">
+      <Sky />
+      <div className="relative mx-auto mt-6 aspect-square w-[min(86vw,24rem)] lg:absolute lg:right-[max(-3rem,calc(50vw-44rem))] lg:top-6 lg:mt-0 lg:w-[min(47vw,42rem)]">
+        <Orbits />
+        <span aria-hidden className="absolute inset-[4%] rounded-full bg-brand" />
+        <Globe destinations={destinations} selected={code} onSelect={setCode} />
       </div>
+      <div aria-hidden className="absolute inset-x-0 -bottom-px -z-10 h-10 bg-canvas [clip-path:ellipse(75%_100%_at_50%_100%)] lg:h-20" />
+      <div className="page pointer-events-none relative">
+        <div className="pointer-events-auto py-8 lg:w-[53%] lg:py-14">
+          <h1 className="text-[2.375rem] font-extrabold leading-[1.08] sm:text-display-lg">{content.headline} <span className="block">{content.headlineAccent}</span></h1>
+          <p className="mt-3 max-w-xl text-base lg:text-lg">{content.subtext}</p>
 
-      <div className="page relative z-20 -mt-12 lg:-mt-20">
-        <form role="search" aria-label="Find plans" onSubmit={(e) => { e.preventDefault(); search(); }} className="rounded-xl border bg-surface p-5 shadow-lift sm:p-7">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <div className="-mx-1 max-w-full overflow-x-auto px-1 scrollbar-none"><Segmented label="Product type" value={category} onChange={setCategory} options={CATEGORIES} /></div>
-            <Segmented label="Trip length" value={duration} onChange={setDuration} options={DURATIONS} />
+          <div role="group" aria-label="Plan your trip" data-testid="trip-planner" className="mt-7 rounded-xl bg-surface p-5 text-fg shadow-lift sm:p-7">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-2.5 font-display text-h-sm font-semibold sm:text-h-md">
+              <Blank label="Travelers" value={String(people)} onChange={(v) => setPeople(Number(v))}>{PEOPLE.map((n) => <option key={n} value={n}>{plural(n, "person", "people")}</option>)}</Blank>
+              going to
+              <Blank label="Destination" value={code} onChange={setCode}>{destinations.map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}</Blank>
+              for
+              <Blank label="Trip length" value={String(days)} onChange={(v) => setDays(Number(v))}>{DAYS.map((d) => <option key={d} value={d}>{d} days</option>)}</Blank>
+            </p>
+            <ul aria-live="polite" className="mt-5 divide-y border-y lg:min-h-[14.75rem]">
+              {options.map((o, i) => {
+                const { label, icon: Icon, each, note } = TYPE[o.type];
+                return (
+                  <li key={o.type}>
+                    <Link href={`/products/${o.slug}?variant=${o.variantId}`} className="group flex items-center gap-3 py-3.5 transition-colors hover:bg-surface-2 sm:gap-4 sm:px-2">
+                      <Icon className="size-6 shrink-0 text-link max-sm:hidden" aria-hidden />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-display text-title font-bold">{label}{i === 0 && options.length > 1 && <Badge tone="yellow">Lowest total</Badge>}</span>
+                        <span className="block text-[13px] text-fg-2">{formatData(o.gb)} {each}, {o.enough ? note : "light use only on this trip"}</span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="num block font-display text-h-sm font-bold">{formatIdr(o.total)}</span>
+                        {people > 1 && <span className="num block text-[13px] text-fg-2">{formatIdr(o.perPerson)} per person</span>}
+                      </span>
+                      <ArrowRight className="size-4.5 shrink-0 text-link transition-transform group-hover:translate-x-1" aria-hidden />
+                    </Link>
+                  </li>
+                );
+              })}
+              {!options.length && <li className="py-6 text-fg-2">Nothing in the catalogue covers this trip yet. Try a shorter stay.</li>}
+            </ul>
+            <p className="mt-3 text-[13px] text-fg-2">Total for the whole trip, sized at about {GB_PER_DAY} GB a day per person. Demo prices.</p>
           </div>
-          <div className="grid gap-3 md:grid-cols-[1fr_auto]">
-            <DestinationSearch destinations={destinations} value={choice} onChange={setChoice} placeholder="Where are you traveling? Try Japan or Seoul" />
-            <Button type="submit" size="lg" className="md:min-w-56" disabled={choice?.available === false}>Find plans <ArrowRight className="size-4" /></Button>
-          </div>
-          {choice && !choice.available && <p role="status" className="mt-3 text-sm text-danger">We do not have plans for {choice.name} yet. Pick another destination, or ask the travel assistant.</p>}
-          <PopularDestinations destinations={destinations} />
-        </form>
+        </div>
       </div>
     </section>
   );

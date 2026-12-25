@@ -1,24 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans } from "next/font/google";
-import localFont from "next/font/local";
+import { Instrument_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { themeScript } from "@/components/layout/theme-script";
 import { appUrl } from "@/config/env";
 import "./globals.css";
 
-/**
- * M PLUS Rounded 1c, a rounded face close to the lettering JavaMifi uses.
- * Only the Latin files are kept here: next/font/google would preload over 300 Japanese ones (3 MB).
- */
-const rounded = localFont({
-  src: [
-    { path: "./fonts/m-plus-rounded-latin-400.woff2", weight: "400" },
-    { path: "./fonts/m-plus-rounded-latin-700.woff2", weight: "700" },
-    { path: "./fonts/m-plus-rounded-latin-800.woff2", weight: "800" },
-  ],
-  variable: "--font-rounded",
-});
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-jakarta" });
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" });
 
 export const metadata: Metadata = {
@@ -33,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${rounded.variable} ${instrument.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${jakarta.variable} ${instrument.variable}`}>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body className="flex min-h-dvh flex-col">
         {children}

@@ -24,13 +24,13 @@ The first request creates an embedded PostgreSQL database in `.data/`, loads the
 
 ## Product concept
 
-Travelers think in trips, not in gigabytes. So the store starts from the destination: pick a country on the map or in search, see what works there, size the plan with the calculator or the assistant, pay, and follow the order. The design follows the live JavaMifi brand: cyan, yellow and midnight, a rounded typeface and photos of real travelers. Text on cyan and yellow is always dark, because white on that cyan is too faint to read comfortably.
+Travelers think in trips, not in gigabytes. So the store starts from the destination: pick a country on the map or in search, see what works there, size the plan with the calculator or the assistant, pay, and follow the order. The colours are the JavaMifi brand: cyan, yellow and midnight. The layout is its own. The first screen is a trip planner: choose how many people, where and for how long, and it totals eSIM, Travel SIM and Pocket WiFi for the whole group in rupiah, cheapest first. Beside it is a globe you can turn: choosing a place, on the globe or in the list, flies there from Jakarta. Text on cyan and yellow is always dark, because white on that cyan is too faint to read comfortably.
 
 ## Features
 
 | Area | What it does |
 |---|---|
-| Store | Homepage, destinations, catalogue with URL filters, plan configurator, data calculator, cart, coupons |
+| Store | Homepage with a trip planner, destinations, catalogue with URL filters, plan configurator, data calculator, cart, coupons |
 | Checkout | Traveler form, server-side pricing, Midtrans Snap or a labelled simulator, result page, retry |
 | Tracking | Order lookup by reference and email, timeline, activation steps |
 | Map | Real geography, animated routes, zoom, drag, touch, keyboard, region filters |
@@ -211,4 +211,4 @@ npm run build && npm run test:e2e # browser tests, need Google Chrome
 - Dashboard figures separate Midtrans payments from simulated and sample ones.
 - This is not an official JavaMifi website.
 
-**Credits:** destination and traveler photos from [Unsplash](https://unsplash.com/license), flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), map shapes from [Natural Earth](https://www.naturalearthdata.com) through world-atlas, and the [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c) typeface (SIL Open Font License). Product drawings were made for this project. Other images come from the assessment's design references. A third-party logo was removed from the Pocket WiFi photo.
+**Credits:** destination and traveler photos from [Unsplash](https://unsplash.com/license), flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT), map shapes from [Natural Earth](https://www.naturalearthdata.com) through world-atlas. Other images come from the assessment's design references. A third-party logo was removed from the Pocket WiFi photo.

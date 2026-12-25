@@ -1,38 +1,34 @@
 "use client";
-import { BatteryCharging, CardSim, MapPin, PackageCheck, PlaneLanding, QrCode, Router, ScanLine, Users } from "lucide-react";
 import { useState } from "react";
+import { Media } from "@/components/ui/media";
 import { Segmented } from "@/components/ui/segmented";
 
-const TYPES = [
-  { value: "esim", label: <><QrCode className="size-4" />eSIM</> },
-  { value: "pocket-wifi", label: <><Router className="size-4" />Pocket WiFi</> },
-  { value: "travel-sim", label: <><CardSim className="size-4" />Travel SIM</> },
-];
-const pick = { icon: MapPin, title: "Pick a destination", text: "Search a country or city, then set data and days." };
-const STEPS = {
-  esim: [pick, { icon: ScanLine, title: "Scan the code", text: "Install over WiFi a few hours before your flight." }, { icon: PlaneLanding, title: "Land and switch on", text: "Turn on data for the eSIM. Your home number stays active." }],
-  "pocket-wifi": [pick, { icon: BatteryCharging, title: "Charge and pack", text: "The device comes with a pouch, cable and adapter." }, { icon: Users, title: "Share the connection", text: "Power on when you arrive and connect up to 5 devices." }],
-  "travel-sim": [pick, { icon: PackageCheck, title: "Get it before you go", text: "Your card is prepared after payment, with a SIM pin included." }, { icon: PlaneLanding, title: "Swap it on arrival", text: "Insert the card, turn on roaming for it and go online." }],
+const TYPES = [{ value: "esim", label: "eSIM" }, { value: "pocket-wifi", label: "Pocket WiFi" }, { value: "travel-sim", label: "Travel SIM" }] as const;
+type Type = (typeof TYPES)[number]["value"];
+const STEPS: Record<Type, [when: string, title: string, text: string][]> = {
+  esim: [["Today", "Order and get your code", "The QR code is in your order as soon as payment clears."], ["Before you fly", "Install it over WiFi", "Scan the code a few hours before departure. It stays asleep until you land."], ["On arrival", "Switch on its data", "Your home number stays active for calls and WhatsApp."]],
+  "pocket-wifi": [["Today", "Reserve the device", "Choose the days you need. One device covers the group."], ["Before you fly", "Charge and pack it", "It comes with a pouch, cable and adapter."], ["On arrival", "Power on and share", "Connect up to 5 phones, tablets or laptops."]],
+  "travel-sim": [["Today", "Order the card", "Check first that your phone is not locked to a carrier."], ["Before you fly", "Pack it with the SIM pin", "The pin is included, so there is nothing to look for at the airport."], ["On arrival", "Swap and turn on roaming", "Insert the card, switch on roaming for it and go online."]],
 };
 
-export function HowItWorks() {
-  const [type, setType] = useState<keyof typeof STEPS>("esim");
+export function HowItWorks({ photo }: { photo: string }) {
+  const [type, setType] = useState<Type>("esim");
   return (
-    <section className="py-18 lg:py-24">
-      <div className="page">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="text-h-lg font-normal lg:text-display-md">From order to online <span className="font-extrabold">in three steps</span></h2>
-          <Segmented label="Show steps for" value={type} onChange={setType} options={TYPES as { value: keyof typeof STEPS; label: React.ReactNode }[]} />
+    <section className="py-20 lg:py-28">
+      <div className="page grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-16">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl lg:col-span-6 lg:aspect-[5/4]"><Media src={photo} alt="Friends on a trip together" fill sizes="(min-width:1024px) 760px, max(100vw, 480px)" className="object-cover object-[55%_50%]" /></div>
+        <div className="lg:col-span-6">
+          <h2 className="text-h-lg font-bold lg:text-display-md">What happens after you order</h2>
+          <Segmented label="Show steps for" value={type} onChange={setType} options={[...TYPES]} className="mt-6" />
+          <ol className="mt-6 divide-y border-y">
+            {STEPS[type].map(([when, title, text]) => (
+              <li key={when} className="grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[8rem_1fr]">
+                <span className="text-sm font-semibold text-link">{when}</span>
+                <div><h3 className="text-title font-bold">{title}</h3><p className="mt-1 text-fg-2">{text}</p></div>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ol className="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-0">
-          {STEPS[type].map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="relative flex gap-5 sm:block sm:pr-8">
-              {i < 2 && <span aria-hidden className="absolute left-8 top-16 h-full w-0.5 bg-sky sm:left-16 sm:top-8 sm:h-0.5 sm:w-full" />}
-              <span className="relative grid size-16 shrink-0 place-items-center rounded-full bg-sky text-navy"><Icon className="size-7" aria-hidden /></span>
-              <div className="sm:mt-5"><h3 className="text-title font-extrabold">{title}</h3><p className="mt-1 max-w-xs text-fg-2">{text}</p></div>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );

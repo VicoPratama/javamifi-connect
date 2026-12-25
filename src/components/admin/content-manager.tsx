@@ -16,10 +16,10 @@ function Hero({ hero }: { hero: SiteContent["hero"] }) {
   const { save, busy, errors } = useSave();
   const [image, setImage] = useState(hero.imageUrl);
   return (
-    <Panel title="Homepage hero"><form noValidate className="grid gap-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void save("/api/admin/content", { method: "PATCH", body: { hero: { ...Object.fromEntries(new FormData(e.currentTarget)), imageUrl: image } } }, "Hero updated"); }}>
-      <Field label="Headline" error={errors["hero.headline"]}>{(a) => <Input {...a} name="headline" defaultValue={hero.headline} />}</Field><Field label="Accent line (yellow)" error={errors["hero.headlineAccent"]}>{(a) => <Input {...a} name="headlineAccent" defaultValue={hero.headlineAccent} />}</Field>
+    <Panel title="Homepage"><form noValidate className="grid gap-5 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void save("/api/admin/content", { method: "PATCH", body: { hero: { ...Object.fromEntries(new FormData(e.currentTarget)), imageUrl: image } } }, "Homepage updated"); }}>
+      <Field label="Headline" error={errors["hero.headline"]}>{(a) => <Input {...a} name="headline" defaultValue={hero.headline} />}</Field><Field label="Second line" error={errors["hero.headlineAccent"]}>{(a) => <Input {...a} name="headlineAccent" defaultValue={hero.headlineAccent} />}</Field>
       <Field label="Supporting text" error={errors["hero.subtext"]} className="sm:col-span-2">{(a) => <Textarea {...a} name="subtext" defaultValue={hero.subtext} />}</Field>
-      <div className="sm:col-span-2"><ImageField value={image} onChange={setImage} error={errors["hero.imageUrl"]} /></div><Button type="submit" loading={busy} className="w-fit">Save hero</Button>
+      <div className="sm:col-span-2"><ImageField value={image} onChange={setImage} error={errors["hero.imageUrl"]} /></div><Button type="submit" loading={busy} className="w-fit">Save homepage</Button>
     </form></Panel>
   );
 }

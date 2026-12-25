@@ -22,8 +22,8 @@ E2E_N8N_URL=http://localhost:5678/webhook E2E_N8N_SECRET=your-secret npm run tes
 | Check | Result |
 |---|---|
 | ESLint, TypeScript, production build | Pass |
-| Unit and database tests | 58 passed |
-| Browser tests, with the n8n stand-in | 64 passed |
+| Unit and database tests | 62 passed |
+| Browser tests, with the n8n stand-in | 67 passed |
 | Browser tests with a real local n8n 2.14.2 | 61 passed earlier the same day, before the map, photo, assistant form, rupiah and redesign changes |
 
 ## Map performance
@@ -34,15 +34,24 @@ Production build, headless Chrome, 1880 by 920 pixels, CPU slowed 4 times, measu
 |---|---|---|
 | Frames per second | 31 | 143 |
 | Frames slower than 34 ms, in 3.5 seconds | 41 | 0 |
-| Homepage download | 698 KB | 685 KB, with sharper photos |
+| Homepage download | 698 KB | 775 KB, with sharper photos and the globe |
 
 A later run on the same computer showed 93 frames per second for the map and 93 for an empty page, so the browser was the limit, again with no slow frames.
+
+The homepage globe, on the same computer:
+
+| | Normal speed | CPU slowed 4 times |
+|---|---|---|
+| At rest | 144 frames per second | 144 |
+| Turning to a new destination | 144, no slow frames | 76, with 8 slow frames in 2 seconds |
+
+On a slow device the globe stops swaying and turns with simpler coastlines. It stops completely off screen, when paused, and for visitors who prefer reduced motion.
 
 ## What is covered
 
 | Area | Checks |
 |---|---|
-| Customer | Configure, coupon, validation, checkout, pay, decline and retry, track, cart persistence, search, filters, assistant |
+| Customer | Trip planner totals, turning and choosing on the globe, configure, coupon, validation, checkout, pay, decline and retry, track, cart persistence, search, filters, assistant |
 | Map | Click, hover, keyboard, zoom, drag, region filter, reset, touch, reduced motion |
 | CMS | Visitor and customer refused, forged session refused, sign-in, product create/edit/delete seen in the store, destination, category, FAQ and footer edits, fulfilment, uploads |
 | Payments | Simulator outcomes, forged signature, wrong amount, duplicate and late notifications, no manual payment status |

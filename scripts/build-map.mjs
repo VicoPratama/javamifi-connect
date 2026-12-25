@@ -27,3 +27,14 @@ feature(world, world.objects.countries).features.forEach((f, i) => {
 });
 writeFileSync("src/components/connectivity-map/land.json", JSON.stringify(land));
 console.log(`${Object.keys(land).length} countries written`);
+
+// The homepage globe turns, so it keeps longitudes and latitudes: one outline for all land, plus the countries on sale.
+const round = (c) => (typeof c[0] === "number" ? c.map((n) => Math.round(n * 10) / 10) : c.map(round));
+const outline = JSON.parse(readFileSync("node_modules/world-atlas/land-110m.json", "utf8"));
+const ON_SALE = ["392", "702", "410", "840", "036", "250", "764", "360", "826", "276", "784"];
+const globe = {
+  land: feature(outline, outline.objects.land).features.map((f) => ({ type: f.geometry.type, coordinates: round(f.geometry.coordinates) })),
+  countries: Object.fromEntries(feature(world, world.objects.countries).features.filter((f) => ON_SALE.includes(f.id)).map((f) => [f.id, { type: f.geometry.type, coordinates: round(f.geometry.coordinates) }])),
+};
+writeFileSync("src/components/storefront/globe.json", JSON.stringify(globe));
+console.log(`globe: ${Object.keys(globe.countries).length} countries on sale`);

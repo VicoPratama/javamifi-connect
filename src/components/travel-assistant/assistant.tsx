@@ -36,10 +36,10 @@ function Recommendation({ r }: { r: AssistantReply["recommendations"][number] })
 
 const EMPTY_TRIP = { destination: "Japan", days: "7", travelers: "1", budget: "" };
 
-export function Assistant({ destinations, engine }: { destinations: { code: string; name: string }[]; engine: "llm" | "rules" }) {
+export function Assistant({ destinations, engine, question = "" }: { destinations: { code: string; name: string }[]; engine: "llm" | "rules"; question?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [context, setContext] = useState<Requirements>();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(question);
   const [busy, setBusy] = useState(false);
   const [usage, setUsage] = useState<UsageKey[]>(["maps", "social"]);
   const [trip, setTrip] = useState(EMPTY_TRIP);

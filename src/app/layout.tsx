@@ -1,14 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Plus_Jakarta_Sans, Red_Hat_Mono } from "next/font/google";
+import { Archivo } from "next/font/google";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { themeScript } from "@/components/layout/theme-script";
 import { appUrl } from "@/config/env";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-jakarta" });
-const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" });
-const redhat = Red_Hat_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-redhat" });
+// One variable file covers every weight and width used on the site.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
@@ -22,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${jakarta.variable} ${instrument.variable} ${redhat.variable}`}>
+    <html lang="en" suppressHydrationWarning className={archivo.variable}>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body className="flex min-h-dvh flex-col">
         {children}

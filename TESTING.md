@@ -23,8 +23,18 @@ E2E_N8N_URL=http://localhost:5678/webhook E2E_N8N_SECRET=your-secret npm run tes
 |---|---|
 | ESLint, TypeScript, production build | Pass |
 | Unit and database tests | 50 passed |
-| Browser tests, with a real local n8n 2.14.2 | 61 passed |
-| Integration tests again, with the stand-in | 6 passed |
+| Browser tests, with the n8n stand-in | 61 passed |
+| Browser tests with a real local n8n 2.14.2 | 61 passed earlier the same day, before the visual redesign |
+
+## Map performance
+
+Production build, headless Chrome, 1880 by 920 pixels, CPU slowed 4 times, measured on one computer.
+
+| Map on screen | Before | After |
+|---|---|---|
+| Frames per second | 31 | 129 |
+| Frames slower than 34 ms, in 3.5 seconds | 41 | 1 |
+| Homepage download | 698 KB | 583 KB |
 
 ## What is covered
 

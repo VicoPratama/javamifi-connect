@@ -1,109 +1,71 @@
 "use client";
-import { ArrowRight, CardSim, QrCode, Router, SearchCheck, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { DestinationSearch, type SearchChoice } from "@/components/destinations/destination-search";
-import { Badge } from "@/components/ui/badge";
+import { DestinationSearch, type SearchChoice, type SearchDestination } from "@/components/destinations/destination-search";
 import { Button } from "@/components/ui/button";
-import { Media } from "@/components/ui/media";
-import { Segmented } from "@/components/ui/segmented";
-import { cn, formatUsd, plural } from "@/lib/utils";
-import type { Destination, SiteContent } from "@/types";
+import { Field, Select } from "@/components/ui/form";
+import { Flag, Media } from "@/components/ui/media";
+import { formatData, formatDays, formatUsd } from "@/lib/utils";
+import { VALIDITY_BUCKETS } from "@/lib/utils/filters";
+import { offerKey, type Offers } from "@/lib/utils/offers";
+import type { SiteContent } from "@/types";
 
-const CATEGORIES = [
-  { value: "esim", label: <><QrCode className="size-4" />eSIM</> },
-  { value: "pocket-wifi", label: <><Router className="size-4" />Pocket WiFi</> },
-  { value: "travel-sim", label: <><CardSim className="size-4" />Travel SIM</> },
-];
-const DURATIONS = [{ value: "short", label: "7D" }, { value: "medium", label: "15D" }, { value: "long", label: "30D" }];
-const TRUST = [
-  { icon: SearchCheck, text: "Compare before you buy" },
-  { icon: ShieldCheck, text: "Prices checked at checkout" },
-  { icon: Sparkles, text: "Assistant for every trip" },
-];
+const TYPES = { esim: "eSIM", "pocket-wifi": "Pocket WiFi", "travel-sim": "Travel SIM" } as const;
+export type HeroDestination = SearchDestination & { imageUrl: string };
 
-export function Hero({ content, destinations }: { content: SiteContent["hero"]; destinations: Destination[] }) {
+/** Plan finder next to a full-height photo. Both follow the chosen destination, with a real price from the catalogue. */
+export function Hero({ content, destinations, offers }: { content: SiteContent["hero"]; destinations: HeroDestination[]; offers: Offers }) {
   const router = useRouter();
-  const [category, setCategory] = useState("esim");
-  const [duration, setDuration] = useState("medium");
+  const [type, setType] = useState<keyof typeof TYPES>("esim");
+  const [length, setLength] = useState("short");
   const [choice, setChoice] = useState<SearchChoice | null>(null);
-  const previews = destinations.filter((d) => d.isFeatured && d.startingPrice !== null).slice(0, 4);
-  const [preview, setPreview] = useState(previews[0]?.code);
-  const shown = previews.find((d) => d.code === preview) ?? previews[0];
+  const chosen = choice?.available ? destinations.find((d) => d.code === choice.code) : undefined;
+  const shown = chosen ?? destinations[0];
+  const offer = shown && offers[offerKey(shown.code, type, length)];
 
   const search = () => {
     if (choice && !choice.available) return;
-    const q = new URLSearchParams({ category, validity: duration });
+    const q = new URLSearchParams({ category: type, validity: length });
     if (choice) q.set("destination", choice.code);
     router.push(`/products?${q}`);
   };
 
   return (
-    <section className="relative isolate bg-navy text-white">
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <Media src={content.imageUrl} alt="" fill preload sizes="100vw" className="object-cover opacity-70" />
-        <div className="absolute inset-0 bg-[linear-gradient(100deg,#14243b_8%,rgb(16_76_145/0.78)_48%,rgb(20_36_59/0.3))]" />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(20_36_59/0.92),transparent_55%)]" />
-      </div>
-      <div className="page flex flex-col gap-10 pb-12 pt-14 lg:gap-12 lg:pb-20 lg:pt-20">
-        <div className="grid items-end gap-10 lg:grid-cols-12">
-          <div className="animate-rise lg:col-span-8">
-            <h1 className="text-[2.5rem] font-extrabold leading-[1.06] sm:text-display-lg xl:text-display-xl xl:tracking-[-0.035em]">
-              {content.headline}<br /><span className="text-yellow">{content.headlineAccent}</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ice">{content.subtext}</p>
+    <section className="grid bg-brand text-white dark:bg-deep lg:min-h-[min(44rem,calc(100dvh-4.5rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="flex flex-col justify-center px-[clamp(1rem,4vw,1.5rem)] py-10 lg:py-14 lg:pr-14 xl:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
+        <h1 className="text-[2.5rem] font-bold leading-[1.04] sm:text-display-lg lg:text-[2.75rem] xl:text-display-xl">{content.headline}<br />{content.headlineAccent}</h1>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-ice">{content.subtext}</p>
+        <form role="search" aria-label="Find plans" onSubmit={(e) => { e.preventDefault(); search(); }} className="mt-8 grid max-w-lg gap-4 rounded-lg bg-surface p-5 text-fg">
+          <div className="flex flex-col gap-1.5">
+            <span aria-hidden className="text-[13px] font-semibold">Going to</span>
+            <DestinationSearch destinations={destinations} value={choice} onChange={setChoice} placeholder="Country or city" />
           </div>
-          {shown && (
-            <div className="hidden animate-rise rounded-xl border border-yellow/40 bg-navy/90 p-5 shadow-lift [animation-delay:90ms] lg:col-span-4 lg:block">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-sm font-semibold">Popular right now</span>
-                <div role="group" aria-label="Preview a destination" className="flex gap-1.5">
-                  {previews.map((d) => (
-                    <button key={d.code} type="button" aria-label={`${d.code}, ${d.name}`} aria-pressed={d.code === shown.code} onClick={() => setPreview(d.code)}
-                      className={cn("on-dark num h-7 rounded-full px-2.5 text-xs font-bold transition-colors", d.code === shown.code ? "bg-yellow text-navy" : "bg-deep text-ice hover:bg-brand")}>{d.code}</button>
-                  ))}
-                </div>
-              </div>
-              <Link href={`/destinations/${shown.code.toLowerCase()}`} className="on-dark group relative block h-44 overflow-hidden rounded-lg">
-                <Media key={shown.code} src={shown.imageUrl} alt={`${shown.name} at a glance`} fill sizes="380px" className="animate-fade object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-linear-to-t from-navy via-navy/20 to-transparent" />
-                <div className="absolute inset-x-4 bottom-3 flex items-end justify-between">
-                  <span className="font-display text-h-sm font-bold">{shown.name}</span>
-                  <Badge tone="yellow" className="num">From {formatUsd(shown.startingPrice!)}</Badge>
-                </div>
-              </Link>
-              <dl className="mt-3 grid grid-cols-2 gap-2.5">
-                <div className="rounded-md bg-deep/90 px-3 py-2"><dt className="text-xs text-ice">Network (demo)</dt><dd className="truncate text-sm font-semibold">{shown.networkProvider ?? "To be confirmed"}</dd></div>
-                <div className="rounded-md bg-deep/90 px-3 py-2"><dt className="text-xs text-ice">Catalogue</dt><dd className="num text-sm font-bold">{plural(shown.productCount, "plan")}</dd></div>
-              </dl>
-            </div>
-          )}
-        </div>
-
-        <form role="search" aria-label="Find plans" onSubmit={(e) => { e.preventDefault(); search(); }}
-          className="relative z-20 animate-rise rounded-xl border bg-surface p-4 text-fg shadow-lift [animation-delay:160ms] sm:p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="-mx-1 max-w-full overflow-x-auto px-1 scrollbar-none"><Segmented label="Product type" value={category} onChange={setCategory} options={CATEGORIES} /></div>
-            <div className="flex items-center gap-3"><span className="text-[13px] text-fg-2">Trip length</span><Segmented label="Trip length" value={duration} onChange={setDuration} options={DURATIONS} /></div>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Plan type">{(p) => <Select {...p} value={type} onChange={(e) => setType(e.target.value as keyof typeof TYPES)}>{Object.entries(TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>}</Field>
+            <Field label="Trip length">{(p) => <Select {...p} value={length} onChange={(e) => setLength(e.target.value)}>{Object.entries(VALIDITY_BUCKETS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>}</Field>
           </div>
-          <div className="grid gap-3 md:grid-cols-[1fr_auto]">
-            <DestinationSearch destinations={destinations} value={choice} onChange={setChoice} placeholder="Where are you traveling? Try Japan or Seoul" />
-            <Button type="submit" size="lg" className="md:min-w-64" disabled={choice?.available === false}>Find plans <ArrowRight className="size-4" /></Button>
-          </div>
-          {choice && !choice.available && <p role="status" className="mt-3 text-sm text-danger">We do not have plans for {choice.name} yet. Pick another destination, or ask the travel assistant.</p>}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t pt-4 text-[13px]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-fg-2">Popular:</span>
-              {destinations.filter((d) => d.isPopular).slice(0, 4).map((d) => (
-                <Link key={d.code} href={`/destinations/${d.code.toLowerCase()}`} className="rounded-full bg-surface-2 px-3 py-1.5 font-semibold transition-colors hover:bg-surface-3">{d.name}</Link>
-              ))}
-            </div>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              {TRUST.map(({ icon: Icon, text }) => <li key={text} className="flex items-center gap-1.5 font-semibold"><Icon className="size-4 text-link" aria-hidden />{text}</li>)}
-            </ul>
-          </div>
+          {choice && !choice.available && <p role="status" className="text-sm text-danger">We do not sell plans for {choice.name} yet. Pick another destination, or ask the travel assistant.</p>}
+          <Button type="submit" size="lg" variant="yellow" disabled={choice?.available === false}>Find plans</Button>
         </form>
+      </div>
+      <div className="relative min-h-80 overflow-hidden bg-navy sm:min-h-[26rem]">
+        <Media key={chosen?.code ?? "hero"} src={chosen?.imageUrl ?? content.imageUrl} alt="" fill preload={!chosen} sizes="(min-width:1024px) 55vw, 100vw" className="animate-fade object-cover" />
+        {shown && (
+          <div aria-live="polite" className="absolute inset-x-0 bottom-0 flex items-stretch bg-surface text-fg sm:inset-x-auto sm:bottom-8 sm:left-8 sm:min-w-96">
+            <span aria-hidden className="w-2 shrink-0 bg-yellow" />
+            <div className="flex flex-1 items-center justify-between gap-6 px-5 py-4">
+              <div>
+                <p className="flex items-center gap-2 text-sm text-fg-2"><Flag code={shown.code} className="h-3 w-auto" />{shown.name}, {TYPES[type]}</p>
+                {offer ? <p className="mt-0.5 text-title font-bold">{formatData(offer.dataGb)}, {formatDays(offer.days)}</p> : <p className="mt-0.5 font-semibold">Nothing for this trip length</p>}
+              </div>
+              {offer
+                ? <Link href={offer.href} aria-label={`${offer.name}, ${formatUsd(offer.price)}`} className="group flex items-center gap-3 text-h-md font-bold"><span className="num">{formatUsd(offer.price)}</span><ArrowRight className="size-5 text-link transition-transform group-hover:translate-x-1" aria-hidden /></Link>
+                : <Link href={`/destinations/${shown.code.toLowerCase()}`} className="text-sm font-semibold text-link underline underline-offset-4">All plans</Link>}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

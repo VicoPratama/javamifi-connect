@@ -1,58 +1,41 @@
-import { Marker } from "react-simple-maps";
-import { formatUsd } from "@/lib/utils";
-import { HUB, LABEL_SIDE } from "./map-data";
+import { cn, formatUsd } from "@/lib/utils";
+import { HUB, LABEL_SIDE, NUDGE } from "./map-data";
 import type { MapDestination } from "./map-types";
 
 interface Props {
   destinations: MapDestination[];
   selected: string;
   hovered: string | null;
-  unit: number;
   showLabels: boolean;
   animated: boolean;
-  onHover: (destination: MapDestination | null, element?: Element) => void;
-  onSelect: (destination: MapDestination) => void;
+  onHover: (code: string | null) => void;
+  onSelect: (code: string) => void;
 }
-const LABEL = {
-  left: { x: -10, y: 4, anchor: "end" }, right: { x: 10, y: 4, anchor: "start" },
-  top: { x: 0, y: -12, anchor: "middle" }, bottom: { x: 0, y: 19, anchor: "middle" },
-} as const;
+const SIDE = { left: "right-full mr-0.5 top-1/2 -translate-y-1/2", right: "left-full ml-0.5 top-1/2 -translate-y-1/2", bottom: "top-full -mt-0.5 left-1/2 -translate-x-1/2" };
+const label = (d: MapDestination) => (d.code === HUB ? "Jakarta hub" : d.name === "United Arab Emirates" ? "UAE" : d.name);
 
-const markerLabel = (d: MapDestination) => (d.code === HUB ? "Jakarta hub" : d.name === "United Arab Emirates" ? "UAE" : d.name);
-
-export function DestinationMarkers({ destinations, selected, hovered, unit, showLabels, animated, onHover, onSelect }: Props) {
-  // The active marker is painted last so nothing covers it.
-  const ordered = [...destinations].sort((a, b) => Number(a.code === selected) - Number(b.code === selected));
-  return (
-    <g>
-      {ordered.map((d) => {
-        const isSelected = d.code === selected;
-        const isActive = isSelected || d.code === hovered;
-        const label = LABEL[LABEL_SIDE[d.code] ?? "right"];
-        return (
-          <Marker
-            key={d.code} coordinates={[d.longitude, d.latitude]} role="button" tabIndex={0} data-code={d.code}
-            aria-label={`${markerLabel(d)}${markerLabel(d) === d.name ? "" : `, ${d.name}`}${d.startingPrice ? `, plans from ${formatUsd(d.startingPrice)}` : ""}`} aria-pressed={isSelected}
-            className="group cursor-pointer outline-none"
-            onClick={() => onSelect(d)}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect(d); } }}
-            onMouseEnter={(e) => onHover(d, e.currentTarget)} onMouseLeave={() => onHover(null)}
-            onFocus={(e) => onHover(d, e.currentTarget)} onBlur={() => onHover(null)}
-          >
-            <g transform={`scale(${unit})`}>
-              <circle r={13} fill="transparent" />
-              <circle r={9} fill={isActive ? "#FFC928" : "var(--map-node)"} opacity={0.28} className={animated ? "animate-beacon" : undefined} style={{ transformOrigin: "0 0" }} />
-              <circle r={14} fill="none" stroke="var(--ring)" strokeWidth={2} pointerEvents="none" className="opacity-0 group-focus-visible:opacity-100" />
-              <circle r={isActive ? 6 : 4.5} fill={isActive ? "#FFC928" : "var(--map-node)"} stroke={isActive ? "#14243B" : "var(--map-sea)"} strokeWidth={1.75} style={{ transition: "r 150ms ease-out" }} />
-              {(showLabels || isActive) && (
-                <text x={label.x} y={label.y} textAnchor={label.anchor} fontSize={12} fontWeight={isActive ? 700 : 600} fill="var(--map-label)" stroke="var(--map-sea)" strokeWidth={3.5} strokeLinejoin="round" paintOrder="stroke" pointerEvents="none">
-                  {markerLabel(d)}
-                </text>
-              )}
-            </g>
-          </Marker>
-        );
-      })}
-    </g>
-  );
+export function DestinationMarkers({ destinations, selected, hovered, showLabels, animated, onHover, onSelect }: Props) {
+  return destinations.map((d) => {
+    const isSelected = d.code === selected;
+    const [nx, ny] = NUDGE[d.code] ?? [0, 0];
+    const active = isSelected || d.code === hovered;
+    return (
+      <button
+        key={d.code} type="button" data-code={d.code} aria-pressed={isSelected}
+        aria-label={`${label(d)}${label(d) === d.name ? "" : `, ${d.name}`}${d.startingPrice ? `, plans from ${formatUsd(d.startingPrice)}` : ""}`}
+        onClick={() => onSelect(d.code)} onMouseEnter={() => onHover(d.code)} onMouseLeave={() => onHover(null)} onFocus={() => onHover(d.code)} onBlur={() => onHover(null)}
+        className={cn("absolute -left-3.25 -top-3.25 grid size-6.5 place-items-center rounded-full", active && "z-10")}
+        style={{ transform: `translate(calc(var(--x) + var(--k) * ${d.x}px + ${nx}px), calc(var(--y) + var(--k) * ${d.y}px + ${ny}px))` }}
+      >
+        {animated && (isSelected || d.code === HUB) && <span aria-hidden className={cn("absolute size-4 animate-beacon rounded-full", isSelected ? "bg-yellow" : "bg-[var(--map-node)]")} />}
+        <span aria-hidden className={cn("relative rounded-full border-2 transition-[width,height] duration-150", active ? "size-4 border-navy bg-yellow" : "size-3 border-[var(--map-sea)] bg-[var(--map-node)]")} />
+        {(showLabels || active) && <span aria-hidden className={cn("map-label pointer-events-none absolute whitespace-nowrap text-[13px] leading-none", active ? "font-bold" : "font-semibold", SIDE[LABEL_SIDE[d.code] ?? "right"])}>{label(d)}</span>}
+        {d.code === hovered && (
+          <span role="tooltip" className="pointer-events-none absolute bottom-full mb-1.5 whitespace-nowrap rounded-sm bg-navy px-2.5 py-1.5 text-[13px] leading-none text-white">
+            {d.name}{d.startingPrice !== null && <> from {formatUsd(d.startingPrice)}</>}
+          </span>
+        )}
+      </button>
+    );
+  });
 }

@@ -1,4 +1,4 @@
-import { PackageSearch, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
@@ -17,9 +17,9 @@ export default async function HelpPage() {
         <div className="grid gap-12">
           {TOPICS.map(([topic, title]) => { const items = faqs.filter((f) => f.topic === topic); return items.length ? <section key={topic} id={topic} aria-labelledby={`t-${topic}`}><h2 id={`t-${topic}`} className="mb-4 text-h-md font-bold">{title}</h2><Accordion items={items} /></section> : null; })}
         </div>
-        <aside className="grid gap-4 lg:sticky lg:top-26">
-          {[{ href: "/track-order", icon: PackageSearch, title: "Track an order", text: "Use your reference and email." }, { href: "/travel-assistant", icon: Sparkles, title: "Ask the travel assistant", text: "Get a plan for your trip." }].map(({ href, icon: Icon, title, text }) => (
-            <Link key={href} href={href} className="flex gap-4 rounded-xl border bg-surface p-5 transition-shadow hover:shadow-lift"><Icon className="mt-0.5 size-6 shrink-0 text-link" aria-hidden /><span><span className="block font-bold">{title}</span><span className="text-sm text-fg-2">{text}</span></span></Link>
+        <aside className="divide-y divide-line border-y lg:sticky lg:top-24">
+          {[{ href: "/track-order", title: "Track an order", text: "Use your reference and email." }, { href: "/travel-assistant", title: "Ask the travel assistant", text: "Get a plan for your trip." }].map(({ href, title, text }) => (
+            <Link key={href} href={href} className="group flex items-center justify-between gap-4 py-5"><span><span className="block text-title font-bold group-hover:text-link">{title}</span><span className="text-fg-2">{text}</span></span><ArrowRight className="size-5 shrink-0 text-link transition-transform group-hover:translate-x-1" aria-hidden /></Link>
           ))}
         </aside>
       </div>

@@ -127,7 +127,7 @@ Email is off by default, and the reply says so. To send email, add an SMTP crede
 
 ## Interactive map
 
-The map draws Natural Earth country shapes as SVG with `react-simple-maps`. Destinations and prices come from the database. Curved routes start in Jakarta and are illustrative, not network infrastructure, which the page states. Zoom with the buttons, pinch, or Ctrl and scroll. Markers work with the keyboard, and animation stops for visitors who prefer reduced motion or when the map is off screen.
+The map draws Natural Earth country shapes as SVG. `scripts/build-map.mjs` projects them ahead of time, and routes, markers and moving signals sit on separate layers. An earlier version used `react-simple-maps` and SVG animation, which repainted the whole map on every frame and made the page lag. Destinations and prices come from the database. Curved routes start in Jakarta and are illustrative, not network infrastructure, which the page states. Zoom with the buttons, pinch, or Ctrl and scroll. Markers work with the keyboard, and animation stops for visitors who prefer reduced motion or when the map is off screen.
 
 ## Travel assistant
 

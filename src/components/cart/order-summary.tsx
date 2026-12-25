@@ -38,5 +38,5 @@ export function Totals({ quote, updating }: { quote: Quote; updating?: boolean }
 }
 
 export function SummaryCard({ title = "Order summary", children }: { title?: string; children: ReactNode }) {
-  return <section aria-label={title} className="rounded-xl border bg-surface p-6 shadow-card sm:p-7 lg:sticky lg:top-26"><h2 className="text-h-sm font-bold">{title}</h2><div className="mt-5 grid gap-5">{children}</div></section>;
+  return <section aria-label={title} className="rounded-xl border bg-surface p-6 sm:p-7 lg:sticky lg:top-26"><h2 className="text-h-sm font-bold">{title}</h2><div className="mt-5 grid gap-5">{children}</div></section>;
 }

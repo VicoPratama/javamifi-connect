@@ -10,12 +10,12 @@ interface Props<T extends string> {
   options: { value: T; label: ReactNode }[];
   className?: string;
 }
-/** Single-choice pill control with arrow-key support. */
+/** Single-choice control with arrow-key support. */
 export function Segmented<T extends string>({ label, value, onChange, options, className }: Props<T>) {
   return (
-    <RadioGroup.Root aria-label={label} value={value} onValueChange={(v) => onChange(v as T)} orientation="horizontal" className={cn("inline-flex w-fit items-center gap-1 rounded-full bg-surface-2 p-1", className)}>
+    <RadioGroup.Root aria-label={label} value={value} onValueChange={(v) => onChange(v as T)} orientation="horizontal" className={cn("inline-flex w-fit items-stretch divide-x divide-line-strong overflow-hidden rounded-md border border-line-strong bg-field", className)}>
       {options.map((o) => (
-        <RadioGroup.Item key={o.value} value={o.value} className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] sm:px-3.5 font-semibold text-fg-2 transition-colors hover:text-fg data-[state=checked]:bg-primary data-[state=checked]:text-white">
+        <RadioGroup.Item key={o.value} value={o.value} className="inline-flex h-10 items-center gap-2 whitespace-nowrap px-3.5 text-sm font-semibold text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg focus-visible:-outline-offset-2 data-[state=checked]:bg-navy data-[state=checked]:text-white dark:data-[state=checked]:bg-white dark:data-[state=checked]:text-navy">
           {o.label}
         </RadioGroup.Item>
       ))}

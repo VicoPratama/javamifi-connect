@@ -3,7 +3,6 @@ import { Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Flag, Media } from "@/components/ui/media";
 import { cart } from "@/hooks/use-cart";
@@ -17,39 +16,39 @@ export function addToCart(product: Pick<Product, "name">, variantId: string, qua
   toast.success(`${product.name} added to cart`, { action: <Link href="/cart" className="ml-auto shrink-0 font-bold text-link hover:underline">View cart</Link> });
 }
 
+/** One line in a plan list. Columns line up, so data, days and price compare at a glance. */
 export function ProductCard({ product: p }: { product: Product }) {
   const v = defaultVariant(p);
   const [added, setAdded] = useState(false);
   const soldOut = p.stock === 0;
+  const low = p.stock !== null && p.stock <= 10;
   const href = `/products/${p.slug}?variant=${v.id}`;
-  const wifi = p.categorySlug === "pocket-wifi";
-  const multi = p.destinations.length > 1;
+  const single = p.destinations.length === 1 ? p.destinations[0] : null;
   return (
-    <article data-testid="product-card" className={cn("flex flex-col overflow-hidden rounded-xl border bg-surface transition-shadow duration-200 hover:shadow-lift", wifi && "border-transparent bg-deep text-white")}>
-      <Link href={href} tabIndex={-1} aria-hidden className="relative block h-40 overflow-hidden bg-surface-3">
-        <Media src={p.imageUrl} alt="" fill sizes="(min-width:1280px) 460px, (min-width:640px) 50vw, 100vw" className="object-cover" />
-        <span className={cn("absolute inset-0 bg-linear-to-t to-transparent to-70%", wifi ? "from-deep" : "from-navy/60")} />
-        <span className="absolute left-4 top-4 flex gap-2"><Badge tone="white">{p.categoryName}</Badge>{p.badge && <Badge tone="yellow">{p.badge}</Badge>}</span>
-        {!wifi && <span className="absolute bottom-3 left-4 flex items-center gap-2 text-sm font-semibold text-white">{!multi && p.destinations[0] && <Flag code={p.destinations[0].code} />}{destinationLabel(p)}</span>}
+    <article data-testid="product-card" className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 border-b py-5 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:gap-x-6">
+      <Link href={href} tabIndex={-1} aria-hidden className="relative block h-20 overflow-hidden rounded-md bg-surface-3 sm:h-full sm:min-h-24">
+        <Media src={p.imageUrl} alt="" fill sizes="128px" className="object-cover" />
       </Link>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-h-sm font-bold"><Link href={href} className={cn("hover:underline", wifi && "on-dark")}>{p.name}</Link></h3>
-        <p className={cn("mt-0.5 text-sm", wifi ? "text-ice" : "text-fg-2")}>{wifi ? `${destinationLabel(p)}. ${p.tagline}` : p.tagline}</p>
-        <dl className={cn("mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-md border text-sm", wifi ? "border-white/20 bg-white/20" : "bg-line")}>
-          {[["Data", formatData(v.dataGb)], ["Validity", formatDays(v.validityDays)], ["Network", p.networkType ?? "Varies"]].map(([k, val]) => (
-            <div key={k} className={cn("px-3 py-2", wifi ? "bg-deep" : "bg-surface")}><dt className={cn("text-xs", wifi ? "text-ice" : "text-fg-3")}>{k}</dt><dd className="num font-bold">{val}</dd></div>
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-x-2 text-[13px] text-fg-2">
+          {single && <Flag code={single.code} className="h-3 w-auto" />}{p.categoryName}, {destinationLabel(p)}
+          {p.badge && <span className="bg-yellow px-1.5 font-semibold text-navy">{p.badge}</span>}
+        </p>
+        <h3 className="mt-0.5 text-h-sm font-bold"><Link href={href} className="hover:text-link">{p.name}</Link></h3>
+        <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-2 text-sm sm:gap-x-7">
+          {[["Data", formatData(v.dataGb)], ["Valid for", formatDays(v.validityDays)], ["Network (demo)", p.networkType ?? "Varies"]].map(([k, value]) => (
+            <div key={k}><dt className="text-xs text-fg-3 sm:text-[13px]">{k}</dt><dd className="num text-base font-semibold">{value}</dd></div>
           ))}
         </dl>
-        <p className={cn("mt-3 text-[13px]", wifi ? "text-ice" : "text-fg-3", soldOut && "font-semibold text-danger")}>
-          {soldOut ? "Out of stock" : p.stock !== null && p.stock <= 10 ? `Only ${p.stock} left` : `${p.isPhysical ? "Ready for pickup" : "Available now"}, ${plural(p.variants.length, "option")}`}
-        </p>
-        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <span className="num text-h-md font-bold">{formatUsd(v.price)}</span>
-          <span className="flex gap-2">
-            <Button variant={wifi ? "ghost" : "outline"} size="icon" disabled={soldOut} aria-label={`Add ${p.name} to cart`} className={cn(wifi && "on-dark border border-white/40 text-white hover:bg-white/15 hover:text-white")}
-              onClick={() => { addToCart(p, v.id); setAdded(true); setTimeout(() => setAdded(false), 1500); }}>{added ? <Check className="size-4.5" /> : <Plus className="size-4.5" />}</Button>
-            <Button asChild variant={wifi ? "yellow" : "primary"} size="md" className="h-10"><Link href={href}>View plan</Link></Button>
-          </span>
+      </div>
+      <div className="col-span-2 flex items-center justify-between gap-4 sm:col-span-1 sm:flex-col sm:items-end">
+        <div className="sm:text-right">
+          <p className="num text-h-md font-bold">{formatUsd(v.price)}</p>
+          <p className={cn("text-[13px] text-fg-3", (soldOut || low) && "font-semibold text-danger")}>{soldOut ? "Out of stock" : low ? `Only ${p.stock} left` : plural(p.variants.length, "option")}</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" size="icon" disabled={soldOut} aria-label={`Add ${p.name} to cart`} onClick={() => { addToCart(p, v.id); setAdded(true); setTimeout(() => setAdded(false), 1500); }}>{added ? <Check className="size-4.5" /> : <Plus className="size-4.5" />}</Button>
+          <Button asChild className="h-10"><Link href={href} aria-label={`View details: ${p.name}`}>View details</Link></Button>
         </div>
       </div>
     </article>

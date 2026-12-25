@@ -1,15 +1,13 @@
 "use client";
-import { ArrowRight, Bot, CircleCheck, ListChecks, RotateCcw, SendHorizontal, ShoppingBag, Sparkles } from "lucide-react";
+import { ArrowRight, RotateCcw, SendHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { addToCart } from "@/components/products/product-card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Select, Textarea } from "@/components/ui/form";
-import { Media } from "@/components/ui/media";
+import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { USAGE_LABELS, type UsageKey } from "@/lib/ai/usage";
 import { api, messageOf } from "@/lib/api-client";
-import { cn, formatData, formatDays, formatUsd } from "@/lib/utils";
+import { formatData, formatDays, formatUsd } from "@/lib/utils";
 import type { Requirements } from "@/lib/validation";
 import type { AssistantReply } from "@/services/assistant";
 
@@ -19,27 +17,30 @@ const PROMPTS = ["I'm traveling to Japan for 7 days. I use Google Maps, Instagra
 
 function Recommendation({ r }: { r: AssistantReply["recommendations"][number] }) {
   return (
-    <article data-testid="recommendation" className="flex flex-col overflow-hidden rounded-lg border bg-surface">
-      <div className="relative h-24"><Media src={r.imageUrl} alt="" fill sizes="320px" className="object-cover" /><Badge tone="yellow" className="absolute left-3 top-3">{r.label}</Badge></div>
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-base font-bold tracking-normal">{r.name}</h3>
-        <p className="num text-sm text-link">{formatData(r.dataGb)}, {formatDays(r.validityDays)}{r.quantity > 1 && ` × ${r.quantity}`}</p>
-        <p className="mt-2 text-sm text-fg-2">{r.reason}</p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-          <span className="num text-title font-bold">{formatUsd(r.total)}</span>
-          <span className="flex gap-2"><Button size="icon-sm" variant="soft" aria-label={`Add ${r.name} to cart`} onClick={() => addToCart(r, r.variantId, r.quantity)}><ShoppingBag className="size-4" /></Button><Button asChild size="sm"><Link href={`/products/${r.slug}?variant=${r.variantId}`}>View <ArrowRight className="size-3.5" /></Link></Button></span>
-        </div>
+    <article data-testid="recommendation" className="grid gap-x-6 gap-y-3 border-b py-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <div className="min-w-0">
+        <p className="text-[13px] font-semibold text-link">{r.label}</p>
+        <h3 className="text-title font-bold">{r.name}</h3>
+        <p className="num text-fg-2">{formatData(r.dataGb)}, {formatDays(r.validityDays)}{r.quantity > 1 && ` × ${r.quantity}`}</p>
+        <p className="mt-1.5 max-w-prose text-sm text-fg-2">{r.reason}</p>
+      </div>
+      <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:justify-start">
+        <span className="num text-h-md font-bold">{formatUsd(r.total)}</span>
+        <span className="flex gap-2"><Button size="sm" onClick={() => addToCart(r, r.variantId, r.quantity)} aria-label={`Add to cart: ${r.name}`}>Add to cart</Button><Button asChild size="sm" variant="outline"><Link href={`/products/${r.slug}?variant=${r.variantId}`} aria-label={`Details: ${r.name}`}>Details</Link></Button></span>
       </div>
     </article>
   );
 }
 
-export function Assistant({ destinations, engine }: { destinations: { code: string; name: string }[]; engine: "llm" | "rules" }) {
+const EMPTY_TRIP = { destination: "Japan", days: "7", travelers: "1", budget: "" };
+
+export function Assistant({ destinations, engine, initialMessage = "" }: { destinations: { code: string; name: string }[]; engine: "llm" | "rules"; initialMessage?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [context, setContext] = useState<Requirements>();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [usage, setUsage] = useState<UsageKey[]>(["maps", "social"]);
+  const [trip, setTrip] = useState(EMPTY_TRIP);
   const log = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
 
@@ -59,43 +60,61 @@ export function Assistant({ destinations, engine }: { destinations: { code: stri
     try {
       const reply = await api<AssistantReply>("/api/travel-assistant/recommend", { body: { message: clean, context: previous } });
       setContext(reply.requirements);
+      // The form always shows what the assistant understood from the chat.
+      const known = reply.requirements;
+      setTrip((t) => ({
+        destination: destinations.find((d) => d.code === known.destinationCode)?.name ?? t.destination,
+        days: known.days ? String(known.days) : t.days,
+        travelers: known.travelers ? String(known.travelers) : t.travelers,
+        budget: known.budgetUsd ? String(known.budgetUsd) : t.budget,
+      }));
+      if (known.usage.length) setUsage(known.usage);
       setMessages((m) => [...m, { id: nextId.current++, from: "assistant", reply }]);
     } catch (e) {
       setMessages((m) => [...m, { id: nextId.current++, from: "error", text: messageOf(e), retry: clean }]);
     } finally { setBusy(false); }
   };
-  const restart = () => { setMessages([]); setContext(undefined); };
+  const restart = () => { setMessages([]); setContext(undefined); setTrip(EMPTY_TRIP); };
+
+  // A question typed on the homepage is sent once, on arrival.
+  const sent = useRef(false);
+  useEffect(() => {
+    if (!initialMessage || sent.current) return;
+    sent.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+    void send(initialMessage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs for the first message only
+  }, []);
 
   return (
-    <div className="page grid grid-cols-[minmax(0,1fr)] items-start gap-6 py-10 lg:grid-cols-[340px_minmax(0,1fr)] lg:py-14">
-      <aside className="order-2 grid gap-6 lg:order-1">
-        <form className="rounded-xl border bg-surface p-5 sm:p-6" onSubmit={(e) => {
+    <div className="page grid grid-cols-[minmax(0,1fr)] items-start gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14 lg:pb-20">
+      <aside className="order-2">
+        <form className="lg:sticky lg:top-24" onSubmit={(e) => {
           e.preventDefault();
-          const f = new FormData(e.currentTarget);
           const activities = usage.map((u) => USAGE_LABELS[u].toLowerCase()).join(", ");
-          const people = Number(f.get("travelers"));
-          void send(`${f.get("destination")} for ${f.get("days")} days, ${people} ${people === 1 ? "person" : "people"}. I use ${activities || "maps"}.${f.get("budget") ? ` My budget is $${f.get("budget")}.` : ""}`, undefined);
+          const people = Number(trip.travelers);
+          void send(`${trip.destination} for ${trip.days} days, ${people} ${people === 1 ? "person" : "people"}. I use ${activities || "maps"}.${trip.budget ? ` My budget is $${trip.budget}.` : ""}`, undefined);
         }}>
-          <h2 className="flex items-center gap-2 text-h-sm font-bold"><ListChecks className="size-5 text-link" aria-hidden />Trip details</h2>
-          <p className="mt-1 text-sm text-fg-2">Prefer a form? Fill this in and get plans directly.</p>
+          <h2 className="text-h-sm font-bold">Trip details</h2>
+          <p className="mt-1 text-sm text-fg-2">Filled in from the chat. You can also edit it and search again.</p>
           <div className="mt-5 grid gap-4">
-            <Field label="Destination">{(p) => <Select {...p} name="destination" defaultValue="Japan">{destinations.map((d) => <option key={d.code}>{d.name}</option>)}</Select>}</Field>
+            <Field label="Destination">{(p) => <Select {...p} value={trip.destination} onChange={(e) => setTrip({ ...trip, destination: e.target.value })}>{destinations.map((d) => <option key={d.code}>{d.name}</option>)}</Select>}</Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Days">{(p) => <Input {...p} name="days" type="number" inputMode="numeric" min={1} max={180} defaultValue={7} required />}</Field>
-              <Field label="Travelers">{(p) => <Input {...p} name="travelers" type="number" inputMode="numeric" min={1} max={20} defaultValue={1} required />}</Field>
+              <Field label="Days">{(p) => <Input {...p} type="number" inputMode="numeric" min={1} max={180} value={trip.days} onChange={(e) => setTrip({ ...trip, days: e.target.value })} required />}</Field>
+              <Field label="Travelers">{(p) => <Input {...p} type="number" inputMode="numeric" min={1} max={20} value={trip.travelers} onChange={(e) => setTrip({ ...trip, travelers: e.target.value })} required />}</Field>
             </div>
             <fieldset><legend className="mb-2 text-[13px] font-semibold">What you use online</legend>
-              <div className="flex flex-wrap gap-2">{(Object.keys(USAGE_LABELS) as UsageKey[]).map((k) => <button key={k} type="button" aria-pressed={usage.includes(k)} onClick={() => setUsage((u) => (u.includes(k) ? u.filter((x) => x !== k) : [...u, k]))} className={cn("h-9 rounded-full border px-3 text-[13px] font-semibold text-fg-2 transition-colors hover:border-primary", usage.includes(k) && "border-primary bg-primary text-white")}>{USAGE_LABELS[k]}</button>)}</div>
+              {(Object.keys(USAGE_LABELS) as UsageKey[]).map((k) => <Checkbox key={k} label={USAGE_LABELS[k]} checked={usage.includes(k)} onChange={() => setUsage((u) => (u.includes(k) ? u.filter((x) => x !== k) : [...u, k]))} />)}
             </fieldset>
-            <Field label="Budget in USD (optional)">{(p) => <Input {...p} name="budget" type="number" inputMode="numeric" min={1} max={10000} placeholder="30" />}</Field>
+            <Field label="Budget in USD (optional)">{(p) => <Input {...p} type="number" inputMode="numeric" min={1} max={10000} value={trip.budget} onChange={(e) => setTrip({ ...trip, budget: e.target.value })} placeholder="30" />}</Field>
             <Button type="submit" disabled={busy}>Find matching plans</Button>
           </div>
         </form>
       </aside>
 
-      <section aria-label="Conversation" className="order-1 flex h-[min(46rem,calc(100dvh-7rem))] min-h-[32rem] flex-col overflow-hidden rounded-xl border bg-surface lg:order-2">
+      <section aria-label="Conversation" className="order-1 flex h-[min(46rem,calc(100dvh-7rem))] min-h-[32rem] flex-col overflow-hidden rounded-lg border border-line-strong bg-surface">
         <div className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
-          <p className="flex items-center gap-2 text-sm font-semibold">{engine === "llm" ? <><Sparkles className="size-4 text-link" aria-hidden />AI assistant</> : <><ListChecks className="size-4 text-link" aria-hidden />Guided assistant, rule-based</>}</p>
+          <p className="text-sm font-semibold">{engine === "llm" ? "Answers written by AI" : "Rule-based answers, no AI"}</p>
           {messages.length > 0 && <Button size="sm" variant="ghost" onClick={restart}><RotateCcw className="size-3.5" />Start over</Button>}
         </div>
         <div ref={log} role="log" aria-live="polite" aria-busy={busy} className="relative flex-1 overflow-y-auto p-5 sm:p-6">
@@ -103,21 +122,20 @@ export function Assistant({ destinations, engine }: { destinations: { code: stri
             <div className="flex h-full flex-col justify-center">
               <h2 className="max-w-md text-h-md font-bold">Where are you going, for how long, and what do you do online?</h2>
               <p className="mt-2 max-w-lg text-fg-2">{engine === "llm" ? "Every plan and price comes from our catalogue. The wording is written by AI, so check the plan page before you order." : "This mode reads your message with fixed rules, not AI. Every plan and price comes from our catalogue."}</p>
-              <div className="mt-6 grid gap-2.5">{PROMPTS.map((p) => <button key={p} type="button" onClick={() => send(p)} className="group flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors hover:border-primary hover:bg-surface-2">{p}<ArrowRight className="size-4 shrink-0 text-link transition-transform group-hover:translate-x-0.5" aria-hidden /></button>)}</div>
+              <div className="mt-6 divide-y divide-line border-y">{PROMPTS.map((p) => <button key={p} type="button" onClick={() => send(p)} className="group flex w-full items-center justify-between gap-3 py-3.5 text-left font-medium transition-colors hover:text-link">{p}<ArrowRight className="size-4 shrink-0 text-link transition-transform group-hover:translate-x-0.5" aria-hidden /></button>)}</div>
             </div>
           )}
           {messages.map((m) => m.from === "user" ? (
-            <p key={m.id} className="mb-5 ml-auto w-fit max-w-[85%] rounded-lg rounded-br-none bg-primary px-4 py-3 text-white">{m.text}</p>
+            <p key={m.id} className="mb-5 ml-auto w-fit max-w-[85%] rounded-md bg-surface-3 px-4 py-2.5 text-fg">{m.text}</p>
           ) : m.from === "error" ? (
             <div key={m.id} role="alert" className="mb-5 w-fit rounded-lg bg-danger-soft px-4 py-3 text-on-danger-soft">{m.text} <button type="button" className="font-bold underline underline-offset-4" onClick={() => send(m.retry)}>Try again</button></div>
           ) : (
-            <div key={m.id} data-testid="assistant-reply" data-engine={m.reply.engine} className="mb-6 flex gap-3">
-              <span className="hidden size-9 shrink-0 place-items-center rounded-md bg-primary-soft text-link sm:grid"><Bot className="size-5" aria-hidden /></span>
-              <div className="min-w-0 flex-1">
-                <p className="w-fit max-w-prose rounded-lg rounded-tl-none bg-surface-2 px-4 py-3">{m.reply.reply}</p>
-                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-fg-3">{m.reply.engine === "llm" ? <><Sparkles className="size-3" aria-hidden />Written by AI from catalogue data</> : <><CircleCheck className="size-3" aria-hidden />Rule-based answer from catalogue data</>}</p>
-                {m.reply.recommendations.length > 0 && <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{m.reply.recommendations.map((r) => <Recommendation key={r.variantId} r={r} />)}</div>}
-                {m.id === messages[messages.length - 1].id && m.reply.suggestions.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{m.reply.suggestions.map((s) => <button key={s} type="button" disabled={busy} onClick={() => send(s)} className="h-9 rounded-full border border-line-strong px-4 text-sm font-semibold transition-colors hover:border-primary hover:text-link">{s}</button>)}</div>}
+            <div key={m.id} data-testid="assistant-reply" data-engine={m.reply.engine} className="mb-8">
+              <div>
+                <p className="max-w-prose text-base">{m.reply.reply}</p>
+                <p className="mt-1 text-[13px] text-fg-3">{m.reply.engine === "llm" ? "Written by AI from catalogue data" : "Rule-based answer from catalogue data"}</p>
+                {m.reply.recommendations.length > 0 && <div className="mt-4 border-y-2 border-fg">{m.reply.recommendations.map((r) => <Recommendation key={r.variantId} r={r} />)}</div>}
+                {m.id === messages[messages.length - 1].id && m.reply.suggestions.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{m.reply.suggestions.map((s) => <button key={s} type="button" disabled={busy} onClick={() => send(s)} className="min-h-9 rounded-md border border-line-strong px-3.5 text-sm font-semibold transition-colors hover:border-primary hover:text-link">{s}</button>)}</div>}
               </div>
             </div>
           ))}

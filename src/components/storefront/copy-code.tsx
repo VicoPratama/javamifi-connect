@@ -15,7 +15,7 @@ export function CopyCode({ code, label = `Copy code ${code}` }: { code: string; 
     }
   };
   return (
-    <button type="button" onClick={copy} aria-label={copied ? "Copied" : label} className="num flex h-10 items-center gap-2 rounded-md border-2 border-dashed border-navy/50 px-3 text-sm font-bold transition-colors hover:border-navy focus-visible:outline-navy">
+    <button type="button" onClick={copy} aria-label={copied ? "Copied" : label} className="num flex h-10 items-center gap-2 border border-dashed border-navy px-3 text-sm font-bold transition-colors hover:border-navy focus-visible:outline-navy">
       {code}{copied ? <Check className="size-4" /> : <Copy className="size-4" />}
     </button>
   );

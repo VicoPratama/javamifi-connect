@@ -10,7 +10,7 @@ export default async function ProductsPage() {
   const [products, destinations, categories] = await Promise.all([getProducts(), getDestinations(), getCategories()]);
   return (
     <>
-      <PageHero title="Find the plan that fits your trip" text="eSIM, Pocket WiFi and Travel SIM in one list. Filter by country, data, days or price." image="/images/pocket-wifi.webp" />
+      <PageHero title="All plans" text="eSIM, Pocket WiFi and Travel SIM in one list. Filter by country, data, days or price." />
       <Suspense><Catalogue products={products} categories={categories} destinations={destinations.filter((d) => d.productCount > 0).map(({ code, name }) => ({ code, name }))} /></Suspense>
     </>
   );

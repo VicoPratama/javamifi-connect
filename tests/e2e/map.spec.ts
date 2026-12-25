@@ -4,6 +4,7 @@ import { expect, open, test } from "./fixtures";
 const zoom = async (page: Page) => Number(await page.getByTestId("world-map").getAttribute("data-zoom"));
 async function toMap(page: Page) {
   await open(page, "/");
+  await page.getByTestId("map-mount").scrollIntoViewIfNeeded();
   await page.getByTestId("world-map").scrollIntoViewIfNeeded();
 }
 const marker = (page: Page, code: string) => page.locator(`[data-code="${code}"]`);
@@ -48,10 +49,11 @@ test("zoom, drag, region filter and reset", async ({ page }) => {
 });
 test("routes animate, and stay still with reduced motion", async ({ page }) => {
   await toMap(page);
-  const moving = () => page.getByTestId("map-routes").locator("animateMotion, [class*=animate]").count();
+  const moving = () => page.getByTestId("world-map").evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations === Infinity).length);
   await expect.poll(moving).toBeGreaterThan(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
+  await page.getByTestId("map-mount").scrollIntoViewIfNeeded();
   await page.getByTestId("world-map").scrollIntoViewIfNeeded();
   await expect(page.getByTestId("map-routes").locator("path").first()).toBeAttached();
   expect(await moving()).toBe(0);

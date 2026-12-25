@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { PlansByCategory } from "@/components/products/plans-by-category";
-import { Button } from "@/components/ui/button";
-import { Media } from "@/components/ui/media";
+import { Badge } from "@/components/ui/badge";
+import { Flag, Media } from "@/components/ui/media";
 import { getCountry } from "@/lib/external-api/countries";
-import { formatUsd, plural } from "@/lib/utils";
+import { formatUsd } from "@/lib/utils";
 import { getDestination, getProducts } from "@/services/catalog";
 
 type Props = { params: Promise<{ countryCode: string }> };
@@ -33,26 +33,34 @@ export default async function DestinationPage({ params }: Props) {
 
   return (
     <>
-      <section className="grid border-b lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="flex flex-col px-[clamp(1rem,4vw,1.5rem)] py-8 lg:py-10 lg:pr-14 xl:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
-          <Breadcrumbs className="text-fg-2" items={[{ label: "Destinations", href: "/destinations" }, { label: d.name }]} />
-          <h1 className="mt-8 text-display-lg font-bold lg:mt-auto lg:pt-10 lg:text-display-xl">{d.name}</h1>
-          <p className="mt-3 max-w-md text-h-sm font-semibold">{d.headline}</p>
-          <p className="mt-3 max-w-md text-lg leading-relaxed text-fg-2">{d.description}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mb-auto lg:pb-10">
-            {d.startingPrice !== null && <p className="text-fg-2">Plans from <span className="num ml-1 text-h-lg font-bold text-fg">{formatUsd(d.startingPrice)}</span></p>}
-            {products.length > 0 && <Button asChild variant="yellow" size="lg"><a href="#plans">See {plural(products.length, "plan")}</a></Button>}
+      <section className="relative isolate flex min-h-[26rem] flex-col justify-end bg-navy text-white lg:min-h-[30rem]">
+        <Media src={d.imageUrl} alt={`${d.name}, ${d.region}`} fill preload sizes="max(100vw, 760px)" className="-z-10 object-cover" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-t from-navy via-navy/45 to-navy/25" />
+        <div className="page pb-10 pt-24">
+          <Breadcrumbs items={[{ label: "Destinations", href: "/destinations" }, { label: d.name }]} />
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <h1 className="flex items-center gap-4 text-display-lg font-extrabold lg:text-display-xl"><Flag code={d.code} className="h-8 w-auto rounded-sm lg:h-12" />{d.name}</h1>
+              <p className="mt-3 text-lg text-ice">{d.headline}</p>
+            </div>
+            {d.startingPrice !== null && <p className="rounded-lg border border-yellow/40 bg-navy/85 px-5 py-3 text-sm text-ice">Plans from<span className="num block text-h-lg font-bold text-yellow">{formatUsd(d.startingPrice)}</span></p>}
           </div>
         </div>
-        <div className="relative min-h-72 bg-surface-3 sm:min-h-96 lg:min-h-[34rem]"><Media src={d.imageUrl} alt={`${d.name}, ${d.region}`} fill preload sizes="(min-width:1024px) max(55vw, 960px), max(100vw, 600px)" className="object-cover" /></div>
       </section>
-      <div className="page pb-16 lg:pb-24">
-        <section aria-label="Country information" className="border-b py-6">
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-5 md:grid-cols-4">{facts.map(([k, v]) => <div key={k}><dt className="text-[13px] text-fg-3">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
-          <p data-testid="country-source" data-source={country.source} className="mt-4 text-[13px] text-fg-3">{d.cities.length > 0 && `Popular stops: ${d.cities.join(", ")}. `}Country facts from {SOURCE[country.source]}. Network and prices are demonstration data.</p>
-        </section>
+      <div className="page py-12 lg:py-16">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <h2 className="text-h-lg font-bold">Staying online in {d.name}</h2>
+            <p className="mt-4 max-w-[65ch] text-base text-fg-2">{d.description}</p>
+            {d.cities.length > 0 && <div className="mt-6 flex flex-wrap gap-2">{d.cities.map((c) => <Badge key={c} className="px-3 py-1.5 text-[13px]">{c}</Badge>)}</div>}
+          </div>
+          <aside aria-label="Country information" className="rounded-xl border bg-surface p-6 lg:col-span-5">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-5">{facts.map(([k, v]) => <div key={k}><dt className="text-[13px] text-fg-3">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
+            <p data-testid="country-source" data-source={country.source} className="mt-5 border-t pt-4 text-[13px] text-fg-3">Country facts from {SOURCE[country.source]}. Network and prices are demonstration data.</p>
+          </aside>
+        </div>
         {products.length > 0 && <PlansByCategory products={products} destination={d.name} />}
-        {!products.length && <p className="mt-14 border-b pb-8 text-fg-2">There are no plans on sale for {d.name} right now.</p>}
+        {!products.length && <p className="mt-14 rounded-xl border bg-surface p-8 text-fg-2">There are no plans on sale for {d.name} right now.</p>}
       </div>
     </>
   );

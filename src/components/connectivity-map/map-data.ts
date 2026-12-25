@@ -14,7 +14,7 @@ const ROUTES: [from: string, to: string][] = [
 
 export const REGION_VIEW: Record<RegionFilter, MapView> = {
   All: { x: 500, y: 230, zoom: 1 },
-  Asia: { x: 783, y: 238, zoom: 2.4 },
+  Asia: { x: 783, y: 211, zoom: 2.4 },
   Europe: { x: 495, y: 105, zoom: 4.6 },
   Americas: { x: 241, y: 160, zoom: 2.2 },
   Oceania: { x: 857, y: 339, zoom: 2.6 },

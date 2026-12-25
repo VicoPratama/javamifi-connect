@@ -14,9 +14,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (session) redirect(session.role === "admin" ? "/admin" : "/account");
   return (
     <div className="page grid flex-1 items-center py-10 lg:py-16">
-      <div className="grid overflow-hidden rounded-lg border bg-surface lg:grid-cols-2">
+      <div className="grid overflow-hidden rounded-xl border bg-surface lg:grid-cols-2">
         <div className="relative isolate hidden flex-col justify-end p-10 text-white lg:flex">
-          <Media src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80" alt="Aircraft wing above the clouds" fill sizes="900px" className="object-cover" />
+          <Media src="/images/hero-terminal.webp" alt="" fill sizes="1080px" className="-z-10 object-cover" />
+          <div className="absolute inset-0 -z-10 bg-linear-to-t from-navy via-deep/60 to-deep/30" />
+          <p className="font-display text-display-md font-bold">Your World.<br /><span className="text-yellow">Your Connection.</span></p>
         </div>
         <div className="mx-auto w-full max-w-md p-6 sm:p-10 lg:min-h-[34rem]">
           <h1 className="text-h-lg font-bold">Your account</h1>

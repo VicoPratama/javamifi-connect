@@ -30,7 +30,7 @@ export const ConnectionRoutes = memo(function ConnectionRoutes({ routes, highlig
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <svg className="absolute inset-0 size-full will-change-transform">
         <g data-testid="map-routes" className="map-space" fill="none" strokeLinecap="round">
-          {routes.filter((r) => !lit.includes(r)).map((r) => <path key={r.id} d={arc(r.from, r.to)} vectorEffect="non-scaling-stroke" stroke="var(--map-route)" strokeWidth={1.25} strokeDasharray="2 5" opacity={0.6} />)}
+          {routes.filter((r) => !lit.includes(r)).map((r) => <path key={r.id} d={arc(r.from, r.to)} vectorEffect="non-scaling-stroke" stroke="var(--map-route)" strokeWidth={1.25} strokeDasharray="5 5" opacity={0.5} />)}
           {/* A highlighted route draws itself once, then stays still. */}
           {lit.map((r) => <path key={r.id} d={arc(r.from, r.to)} pathLength={1} strokeDasharray={1} stroke="var(--map-route-lit)" style={{ strokeWidth: "calc(2px / var(--k))" }} className={animated ? "animate-draw" : undefined} />)}
         </g>

@@ -64,19 +64,18 @@ export default function WorldMapContent({ destinations, initialCode }: { destina
     const d = destinations.find((x) => x.code === code);
     if (!d) return;
     setSelected(code);
-    setRegion("All");
     flyTo({ x: d.x, y: d.y, zoom: Math.max(view.current.zoom, 2.4) });
   }, [destinations, flyTo, view]);
   const landCode = (target: EventTarget) => (target as Element).getAttribute?.("data-land") ?? null;
 
   return (
-    <div>
-      <div className="mb-5 border-b"><RegionFilters value={region} onChange={changeRegion} destinations={destinations} /></div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
-        <div className="min-w-0">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0">
+        <div className="mb-4"><RegionFilters value={region} onChange={changeRegion} destinations={destinations} /></div>
+        <div className="overflow-hidden rounded-xl border">
           <div
             ref={frame} data-testid="world-map" data-zoom={zoom.toFixed(2)} role="group" aria-label="Interactive map"
-            className="relative aspect-[10/9] w-full cursor-grab select-none overflow-hidden rounded-xl bg-[var(--map-sea)] contain-strict active:cursor-grabbing min-[560px]:aspect-[1000/460]"
+            className="relative aspect-[10/9] w-full cursor-grab select-none overflow-hidden bg-[var(--map-sea)] active:cursor-grabbing min-[560px]:aspect-[1000/460]"
             // At the opening zoom a vertical swipe still scrolls the page. Closer in, one finger pans freely.
             style={{ touchAction: zoom > home.zoom + 0.05 ? "none" : "pan-y" }}
             {...handlers}
@@ -89,14 +88,14 @@ export default function WorldMapContent({ destinations, initialCode }: { destina
             <DestinationMarkers destinations={visible} selected={active.code} hovered={hovered} showLabels={!phone || zoom > 2.2} animated={animated} onHover={setHovered} onSelect={setSelected} />
             <MapControls onZoomIn={() => zoomBy(1.6)} onZoomOut={() => zoomBy(1 / 1.6)} onReset={() => { setRegion("All"); flyTo(home); }} canZoomIn={zoom < MAX_ZOOM - 0.01} canZoomOut={zoom > MIN_ZOOM + 0.01} />
           </div>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-fg-2">
-            <li className="flex items-center gap-2"><span aria-hidden className="size-3 bg-[var(--map-land-live)]" />Plans on sale</li>
-            <li className="flex items-center gap-2"><span aria-hidden className="size-3 bg-yellow" />Selected</li>
-            <li className="flex items-center gap-2"><svg aria-hidden width="22" height="6"><path d="M0 3h22" stroke="var(--map-route)" strokeWidth="1.5" strokeDasharray="2 4" /></svg>Illustrative route, not live traffic</li>
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 border-t bg-surface px-4 py-2.5 text-[13px] text-fg-2">
+            <li className="flex items-center gap-2"><span aria-hidden className="size-2.5 rounded-full bg-[var(--map-node)]" />Has plans</li>
+            <li className="flex items-center gap-2"><span aria-hidden className="size-2.5 rounded-full bg-yellow" />Selected</li>
+            <li className="flex items-center gap-2"><svg aria-hidden width="22" height="6"><path d="M0 3h22" stroke="var(--map-route)" strokeWidth="1.5" strokeDasharray="4 4" /></svg>Illustrative route, not live traffic</li>
           </ul>
         </div>
-        <DestinationPanel destination={active} all={destinations} onSelect={jump} />
       </div>
+      <DestinationPanel destination={active} nearby={visible} onSelect={jump} />
     </div>
   );
 }

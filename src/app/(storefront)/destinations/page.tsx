@@ -12,7 +12,7 @@ export default async function DestinationsPage({ searchParams }: { searchParams:
   const destinations = all.filter((d) => d.productCount > 0);
   return (
     <>
-      <PageHero title="Destinations" text={`${plural(destinations.length, "destination")} with plans you can order today. Browse the list or explore the map.`} />
+      <PageHero title="Where are you going next?" text={`${plural(destinations.length, "destination")} with plans you can order today. Browse the list or explore the map.`} image="https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?auto=format&fit=crop&w=1600&q=80" />
       <DestinationExplorer destinations={destinations} map={toMapDestinations(destinations, products)} initialView={view === "map" ? "map" : "list"} />
     </>
   );

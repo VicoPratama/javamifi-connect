@@ -1,22 +1,66 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Luggage, MessagesSquare, ReceiptText, Smartphone, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Accordion } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { formatUsd } from "@/lib/utils";
+import { Media } from "@/components/ui/media";
 import type { Banner, Faq, SiteContent } from "@/types";
 import { CopyCode } from "./copy-code";
+
+const REASONS = [
+  { icon: ReceiptText, title: "One price, shown up front", text: "Plans are prepaid. The total you review is the total you pay, with the rupiah amount shown before payment." },
+  { icon: Smartphone, title: "Keep your own number", text: "An eSIM adds a data line next to your home SIM, so WhatsApp and calls stay where they are." },
+  { icon: Luggage, title: "Three ways to connect", text: "A digital plan, a shared hotspot or a physical SIM. Choose what suits your phone and your group." },
+];
+const STEPS = [
+  ["Pick a destination", "Search by country or city, or choose a point on the map."],
+  ["Match your plan", "Select data and days. The usage calculator helps if you are unsure."],
+  ["Land connected", "Follow the activation steps in your order, then switch data on when you arrive."],
+];
+
+export function WhyAndHow() {
+  return (
+    <section className="py-20 lg:py-28">
+      <div className="page grid gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <h2 className="text-h-lg font-bold lg:text-display-md">Why travel with JavaMifi</h2>
+          <ul className="mt-8 grid gap-7">
+            {REASONS.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-md bg-primary-soft text-link"><Icon className="size-5" aria-hidden /></span>
+                <div><h3 className="text-base font-bold tracking-normal">{title}</h3><p className="mt-1 text-fg-2">{text}</p></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-xl border bg-surface p-7 sm:p-10 lg:col-span-7">
+          <h2 className="text-h-md font-bold">How it works</h2>
+          <ol className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-6">
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="relative sm:border-t-2 sm:border-line sm:pt-6">
+                <span className="num block text-display-md font-bold leading-none text-link">{i + 1}</span>
+                <h3 className="mt-4 text-base font-bold tracking-normal">{title}</h3>
+                <p className="mt-1.5 text-sm text-fg-2">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <Button asChild variant="outline" className="mt-9"><Link href="/destinations">Start with a destination</Link></Button>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function Promotions({ banners }: { banners: Banner[] }) {
   if (!banners.length) return null;
   return (
     <section aria-label="Promotions" className="bg-yellow text-navy">
-      <div className="page grid divide-navy/25 max-lg:divide-y lg:grid-cols-2 lg:divide-x">
+      <div className="page grid divide-navy/20 max-md:divide-y md:grid-cols-2 md:divide-x">
         {banners.slice(0, 2).map((b) => (
-          <div key={b.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 lg:px-8 lg:first:pl-0 lg:last:pr-0">
-            <p className="min-w-0"><span className="block text-title font-bold">{b.title}</span><span className="text-sm">{b.body}</span></p>
+          <div key={b.id} className="flex flex-wrap items-center justify-between gap-4 py-7 md:px-8 md:first:pl-0 md:last:pr-0">
+            <div className="max-w-sm"><h2 className="text-h-sm font-bold">{b.title}</h2><p className="mt-1 text-sm">{b.body}</p></div>
             <div className="flex items-center gap-4">
               {b.couponCode && <CopyCode code={b.couponCode} />}
-              {b.ctaHref && <Link href={b.ctaHref} className="text-sm font-bold underline underline-offset-4 focus-visible:outline-navy">{b.ctaLabel || "See plans"}</Link>}
+              {b.ctaHref && <Link href={b.ctaHref} className="flex items-center gap-1 text-sm font-bold underline-offset-4 hover:underline focus-visible:outline-navy">{b.ctaLabel || "See plans"} <ArrowRight className="size-4" /></Link>}
             </div>
           </div>
         ))}
@@ -25,66 +69,17 @@ export function Promotions({ banners }: { banners: Banner[] }) {
   );
 }
 
-const TYPES = [["esim", "eSIM"], ["pocket-wifi", "Pocket WiFi"], ["travel-sim", "Travel SIM"]] as const;
-const COMPARE: [string, string, string, string][] = [
-  ["Works with", "Unlocked phones that support eSIM", "Anything with WiFi, up to 5 devices", "Any unlocked phone with a SIM slot"],
-  ["How you get it", "QR code in your order", "Pickup, or courier before departure", "Physical card, before you travel"],
-  ["Your home number", "Stays active in the phone", "Stays active in the phone", "Needs a second SIM slot"],
-  ["After the trip", "Nothing to do", "Return the device, pouch and cable", "Nothing to do"],
-  ["Choose it when", "You travel alone or in a hurry", "A family or team shares one connection", "Your phone has no eSIM"],
-];
-const TIMELINE = [
-  ["Before you leave", "Order, then install the eSIM over your home WiFi. Pocket WiFi and SIM cards need a little lead time for pickup or delivery."],
-  ["When you land", "Turn on the JavaMifi line and data roaming, or power up the hotspot and join the network on its label."],
-  ["If something is off", "Open Track Order with your reference and email. The setup steps for your plan are kept there."],
-];
-
-/** Why and how in one place: three products compared on what actually differs. */
-export function WhyAndHow({ from }: { from: Record<string, number | null> }) {
-  return (
-    <section aria-labelledby="compare" className="page py-16 lg:py-24">
-      <h2 id="compare" className="max-w-xl text-h-lg font-bold lg:text-display-md">Which one do you need?</h2>
-      <div role="region" aria-labelledby="compare" tabIndex={0} className="mt-8 overflow-x-auto">
-        <table className="w-full min-w-[44rem] table-fixed text-left">
-          <thead>
-            <tr className="border-b-2 border-fg align-bottom">
-              <td className="w-40 lg:w-52" />
-              {TYPES.map(([slug, name]) => (
-                <th key={slug} scope="col" className="pb-4 pr-6 font-normal">
-                  <Link href={`/products?category=${slug}`} className="text-h-md font-bold hover:text-link">{name}</Link>
-                  {typeof from[slug] === "number" && <span className="num block text-fg-2">from {formatUsd(from[slug])}</span>}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>{COMPARE.map(([label, ...cells]) => <tr key={label} className="border-b align-top"><th scope="row" className="py-4 pr-6 font-semibold">{label}</th>{cells.map((c, i) => <td key={i} className="py-4 pr-6 text-fg-2">{c}</td>)}</tr>)}</tbody>
-        </table>
-      </div>
-      <h2 className="mt-16 text-h-lg font-bold">From checkout to first message</h2>
-      <ol className="mt-6 grid gap-8 md:grid-cols-3 md:gap-10">
-        {TIMELINE.map(([title, text]) => <li key={title} className="border-t-3 border-yellow pt-4"><h3 className="text-title font-bold">{title}</h3><p className="mt-1.5 text-fg-2">{text}</p></li>)}
-      </ol>
-    </section>
-  );
-}
-
-const EXAMPLES = ["Two weeks in France, mostly maps and Instagram", "4 people in Singapore for 5 days, one shared connection"];
-
 export function ConciergeBanner() {
   return (
-    <section aria-labelledby="assistant" className="bg-brand text-white dark:bg-deep">
-      <div className="page grid gap-8 py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14 lg:py-20">
-        <div>
-          <h2 id="assistant" className="text-h-lg font-bold lg:text-display-md">Not sure how much data you need?</h2>
-          <p className="mt-3 max-w-md text-base text-ice">Describe the trip. The travel assistant estimates your usage and picks plans from our catalogue.</p>
+    <section className="page pb-20 lg:pb-28">
+      <div className="grid overflow-hidden rounded-xl bg-deep text-white lg:grid-cols-[1.35fr_1fr]">
+        <div className="p-8 sm:p-12">
+          <h2 className="max-w-md text-h-lg font-bold lg:text-display-md">Not sure how much data your trip needs?</h2>
+          <p className="mt-4 max-w-lg text-base text-ice">Tell the travel assistant where you are going, for how long and what you use online. It answers with plans from our catalogue and explains each one.</p>
+          <figure className="mt-7 max-w-md rounded-lg rounded-bl-none bg-navy/60 px-5 py-4 text-ice">“I’m traveling to Japan for 7 days. I use Google Maps, Instagram and video calls.”</figure>
+          <Button asChild variant="yellow" size="lg" className="mt-7"><Link href="/travel-assistant"><Sparkles className="size-4.5" />Ask the assistant</Link></Button>
         </div>
-        <div>
-          <form action="/travel-assistant" className="flex flex-col gap-3 sm:flex-row">
-            <input name="q" required maxLength={600} aria-label="Describe your trip" placeholder="7 days in Japan, maps and video calls" className="on-dark h-13 min-w-0 flex-1 rounded-md border border-transparent bg-white px-4 text-base text-navy placeholder:text-[#5c6b81]" />
-            <Button type="submit" variant="yellow" size="lg">Get a suggestion</Button>
-          </form>
-          <ul className="mt-4 grid gap-1.5 text-sm">{EXAMPLES.map((e) => <li key={e}><Link href={`/travel-assistant?q=${encodeURIComponent(e)}`} className="on-dark text-ice underline decoration-white/40 underline-offset-4 hover:text-white">{e}</Link></li>)}</ul>
-        </div>
+        <div className="relative min-h-64"><Media src="/images/concierge.webp" alt="Traveler working on a laptop at a seaside café" fill sizes="(min-width:1024px) 840px, max(100vw, 480px)" className="object-cover object-[60%_50%]" /></div>
       </div>
     </section>
   );
@@ -92,24 +87,28 @@ export function ConciergeBanner() {
 
 export function VoicesAndFaq({ testimonials, faqs }: { testimonials: SiteContent["testimonials"]; faqs: Faq[] }) {
   return (
-    <section aria-labelledby="faq" className="page grid gap-14 py-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-20 lg:py-24">
-      <div>
-        <h2 id="faq" className="text-h-lg font-bold">Before you buy</h2>
-        <Accordion items={faqs.slice(0, 5)} className="mt-6" />
-        <Link href="/help" className="mt-5 inline-flex items-center gap-1.5 font-semibold text-link">All help topics <ArrowRight className="size-4" aria-hidden /></Link>
-      </div>
-      {testimonials.length > 0 && (
-        <div>
-          <h2 className="text-h-lg font-bold">Traveler notes</h2>
-          <p className="mt-1.5 text-sm text-fg-3">Sample quotes written for this demo, not real reviews.</p>
-          {testimonials.map((t) => (
-            <figure key={t.quote} className="mt-7">
-              <blockquote className="text-title font-medium leading-relaxed">“{t.quote}”</blockquote>
-              <figcaption className="mt-2 text-sm text-fg-2">{t.name}, {t.context}</figcaption>
-            </figure>
-          ))}
+    <section className="border-t bg-surface py-20 dark:bg-canvas lg:py-28">
+      <div className="page grid gap-14 lg:grid-cols-12 lg:gap-16">
+        {testimonials.length > 0 && (
+          <div className="lg:col-span-5">
+            <h2 className="text-h-lg font-bold">What a trip could sound like</h2>
+            <p className="mt-2 flex items-center gap-2 text-sm text-fg-3"><MessagesSquare className="size-4" aria-hidden />Sample quotes written for this demo, not real reviews.</p>
+            <div className="mt-8 grid gap-8">
+              {testimonials.map((t) => (
+                <figure key={t.quote}>
+                  <blockquote className="font-display text-h-sm font-semibold leading-snug">“{t.quote}”</blockquote>
+                  <figcaption className="mt-3 text-sm text-fg-2">{t.name}, {t.context}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className={testimonials.length ? "lg:col-span-7" : "lg:col-span-12"}>
+          <h2 className="text-h-lg font-bold">Questions before you fly</h2>
+          <Accordion items={faqs.slice(0, 5)} className="mt-8" />
+          <Link href="/help" className="mt-5 inline-flex items-center gap-1.5 font-semibold text-link">Visit the Help Center <ArrowRight className="size-4" /></Link>
         </div>
-      )}
+      </div>
     </section>
   );
 }

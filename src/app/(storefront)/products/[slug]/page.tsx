@@ -30,36 +30,39 @@ export default async function ProductPage({ params, searchParams }: Props) {
   return (
     <div className="page py-8 lg:py-12">
       <Breadcrumbs className="text-fg-2" items={[{ label: "Plans", href: "/products" }, { label: p.categoryName, href: `/products?category=${p.categorySlug}` }, { label: p.name }]} />
-      <div className="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="grid gap-6">
-          <div>
-            <h1 className="text-display-md font-bold lg:text-display-lg">{p.name}</h1>
-            <p className="mt-2 text-lg text-fg-2">{p.tagline}</p>
-            <div className="relative mt-6 aspect-[16/10] overflow-hidden rounded-lg bg-surface-3">
-              <Media src={p.imageUrl} alt={p.categorySlug === "pocket-wifi" ? "Pocket WiFi hotspot device" : `Scene from ${primary?.name ?? "the destination"}`} fill preload sizes="(min-width:1024px) 820px, 100vw" className="object-cover" />
-              {p.badge && <Badge tone="yellow" className="absolute left-0 top-5 rounded-l-none px-3 py-1.5 text-[13px]">{p.badge}</Badge>}
+          <div className="overflow-hidden rounded-xl border bg-surface">
+            <div className="relative isolate flex min-h-72 items-end sm:min-h-88">
+              <Media src={p.imageUrl} alt={p.categorySlug === "pocket-wifi" ? "Pocket WiFi hotspot device" : `Scene from ${primary?.name ?? "the destination"}`} fill preload sizes="(min-width:1024px) 820px, 100vw" className="-z-10 object-cover" />
+              <div className="absolute inset-0 -z-10 bg-linear-to-t from-navy/90 via-navy/25 to-transparent" />
+              <div className="p-6 text-white sm:p-8">
+                <div className="flex gap-2"><Badge tone="white">{p.categoryName}</Badge>{p.badge && <Badge tone="yellow">{p.badge}</Badge>}</div>
+                <h1 className="mt-3 text-display-md font-bold">{p.name}</h1>
+                <p className="mt-1 max-w-xl text-ice">{p.tagline}</p>
+              </div>
             </div>
-            <dl className="grid grid-cols-2 gap-x-6 border-b sm:grid-cols-4">{specs.map(([k, v]) => <div key={k} className="py-4"><dt className="text-[13px] text-fg-3">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
+            <dl className="grid grid-cols-2 gap-px bg-line sm:grid-cols-4">{specs.map(([k, v]) => <div key={k} className="bg-surface px-5 py-4"><dt className="text-[13px] text-fg-3">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
           </div>
-          <div>
+          <div className="px-1">
             <p className="max-w-[68ch] text-base text-fg-2">{p.description}</p>
             <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2.5">{p.features.map((f) => <li key={f} className="flex items-center gap-2 font-semibold"><CircleCheck className="size-4.5 text-success" aria-hidden />{f}</li>)}</ul>
-            {p.destinations.length > 1 && <ul aria-label="Included destinations" className="mt-5 flex flex-wrap gap-2">{p.destinations.map((d) => <li key={d.code} className="flex items-center gap-2 pr-3 text-sm font-semibold"><Flag code={d.code} className="h-3 w-auto rounded-[1px]" />{d.name}</li>)}</ul>}
+            {p.destinations.length > 1 && <ul aria-label="Included destinations" className="mt-5 flex flex-wrap gap-2">{p.destinations.map((d) => <li key={d.code} className="flex items-center gap-2 rounded-full border bg-surface px-3 py-1.5 text-[13px] font-semibold"><Flag code={d.code} className="h-3 w-auto rounded-[1px]" />{d.name}</li>)}</ul>}
           </div>
         </div>
         <PlanConfigurator key={`${p.id}-${variant ?? ""}`} product={p} initialVariant={variant} />
-        <section aria-labelledby="activation" className="border-t pt-8 lg:col-start-1">
-          <h2 id="activation" className="text-h-md font-bold">{p.categorySlug === "pocket-wifi" ? "Pickup and setup" : "How to activate"}</h2>
-          <ol className="mt-5 grid gap-5">{p.activationSteps.map((s, i) => <li key={s} className="flex gap-4"><span className="num w-6 shrink-0 text-title font-bold text-link">{i + 1}.</span><p>{s}</p></li>)}</ol>
+        <section aria-labelledby="activation" className="rounded-xl border bg-surface p-6 sm:p-7 lg:col-start-1">
+          <h2 id="activation" className="text-h-sm font-bold">{p.categorySlug === "pocket-wifi" ? "Pickup and setup" : "How to activate"}</h2>
+          <ol className="mt-5 grid gap-5">{p.activationSteps.map((s, i) => <li key={s} className="flex gap-4"><span className="num grid size-8 shrink-0 place-items-center rounded-full bg-primary font-bold text-white">{i + 1}</span><p className="pt-1">{s}</p></li>)}</ol>
         </section>
-        <section aria-labelledby="devices" className="border-t pt-8 lg:col-start-1">
-          <h2 id="devices" className="text-h-md font-bold">Supported devices</h2>
+        <section aria-labelledby="devices" className="rounded-xl border bg-surface p-6 sm:p-7 lg:col-start-1">
+          <h2 id="devices" className="text-h-sm font-bold">Supported devices</h2>
           <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">{p.supportedDevices.map((d) => <li key={d} className="flex gap-2.5"><CircleCheck className="mt-0.5 size-4.5 shrink-0 text-success" aria-hidden />{d}</li>)}</ul>
           <p className="mt-4 text-[13px] text-fg-3">The phone must be carrier-unlocked. Regional models can differ, so check your phone settings before you order.</p>
         </section>
         {questions.length > 0 && <section aria-labelledby="faq" className="lg:col-start-1"><h2 id="faq" className="mb-4 text-h-md font-bold">Common questions</h2><Accordion items={questions} /></section>}
       </div>
-      {related.length > 0 && <section aria-labelledby="related" className="mt-16"><h2 id="related" className="mb-6 text-h-md font-bold">Other plans for {primary?.name}</h2><div className="border-t-2 border-fg">{related.map((r) => <ProductCard key={r.id} product={r} />)}</div></section>}
+      {related.length > 0 && <section aria-labelledby="related" className="mt-16"><h2 id="related" className="mb-6 text-h-md font-bold">Other plans for {primary?.name}</h2><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{related.map((r) => <ProductCard key={r.id} product={r} />)}</div></section>}
     </div>
   );
 }

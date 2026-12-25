@@ -55,7 +55,7 @@ export function PlanConfigurator({ product: p, initialVariant }: { product: Prod
 
   return (
     <>
-      <section aria-label="Configure your plan" className="rounded-lg border border-line-strong bg-surface p-6 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-5 lg:row-start-1">
+      <section aria-label="Configure your plan" className="rounded-xl border bg-surface p-6 shadow-card sm:p-7 lg:sticky lg:top-26 lg:col-start-2 lg:row-span-5 lg:row-start-1">
         <div className="flex items-start justify-between gap-4 border-b pb-5">
           <div><h2 className="text-h-sm font-bold">Build your plan</h2><p className="text-sm text-fg-2">{destinationLabel(p)}</p></div>
           <Badge tone={soldOut ? "danger" : "success"}>{soldOut ? "Out of stock" : p.stock !== null ? `${p.stock} in stock` : "Available"}</Badge>
@@ -65,13 +65,13 @@ export function PlanConfigurator({ product: p, initialVariant }: { product: Prod
             onChange={(gb) => { setData(gb); setDays(resolveVariant(p.variants, gb, days)!.validityDays); }} />
           <Tiles label="Validity" options={validityOptions(p.variants, dataGb)} value={variant.validityDays} render={formatDays} className="grid-cols-3" onChange={setDays} />
         </div>
-        <div className="mt-6 border-t pt-5">
+        <div className="mt-6 rounded-lg bg-surface-2 p-4">
           <div className="flex items-center justify-between gap-3">
             <div><p className="font-semibold" data-testid="selected-plan">{formatData(variant.dataGb)}, {formatDays(variant.validityDays)}</p><p className="num text-[13px] text-fg-2">{formatUsd(variant.price)} each</p></div>
             <QuantityStepper label="Quantity" value={quantity} onChange={setQuantity} max={max} />
           </div>
         </div>
-        <div className="mt-5 flex items-baseline justify-between"><span className="font-semibold">Total</span><span data-testid="plan-price" aria-live="polite" className="num text-h-lg font-bold">{formatUsd(Math.round(variant.price * quantity * 100) / 100)}</span></div>
+        <div className="mt-5 flex items-baseline justify-between"><span className="font-semibold">Total</span><span data-testid="plan-price" aria-live="polite" className="num text-h-lg font-bold text-link">{formatUsd(Math.round(variant.price * quantity * 100) / 100)}</span></div>
         <div className="mt-4 grid gap-3">
           <Button size="lg" disabled={soldOut} onClick={() => addToCart(p, variant.id, quantity)}><ShoppingBag className="size-4.5" />Add to Cart</Button>
           <Button size="lg" variant="yellow" disabled={soldOut} onClick={() => { cart.add(variant.id, quantity); router.push("/checkout"); }}>Buy Now</Button>

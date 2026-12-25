@@ -31,7 +31,7 @@ export function DestinationMarkers({ destinations, selected, hovered, showLabels
         <span aria-hidden className={cn("relative rounded-full border-2 transition-[width,height] duration-150", active ? "size-4 border-navy bg-yellow" : "size-3 border-[var(--map-sea)] bg-[var(--map-node)]")} />
         {(showLabels || active) && <span aria-hidden className={cn("map-label pointer-events-none absolute whitespace-nowrap text-[13px] leading-none", active ? "font-bold" : "font-semibold", SIDE[LABEL_SIDE[d.code] ?? "right"])}>{label(d)}</span>}
         {d.code === hovered && (
-          <span role="tooltip" className="pointer-events-none absolute bottom-full mb-1.5 whitespace-nowrap rounded-sm bg-navy px-2.5 py-1.5 text-[13px] leading-none text-white">
+          <span role="tooltip" className="pointer-events-none absolute bottom-full mb-1.5 whitespace-nowrap rounded-md bg-navy px-2.5 py-1.5 text-[13px] leading-none text-white">
             {d.name}{d.startingPrice !== null && <> from {formatUsd(d.startingPrice)}</>}
           </span>
         )}

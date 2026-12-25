@@ -108,8 +108,8 @@ export function TrackOrder({ initialReference }: { initialReference: string }) {
     } finally { setBusy(false); }
   };
   return (
-    <div className="page mt-8 grid gap-8 pb-16 lg:pb-24">
-      <form method="post" noValidate onSubmit={submit} className="relative z-10 grid items-start gap-4 rounded-xl border bg-surface p-5 sm:p-7 md:grid-cols-[1fr_1fr_auto]">
+    <div className="page -mt-10 grid gap-8 pb-16 lg:pb-24">
+      <form method="post" noValidate onSubmit={submit} className="relative z-10 grid items-start gap-4 rounded-xl border bg-surface p-5 shadow-lift sm:p-7 md:grid-cols-[1fr_1fr_auto]">
         <Field label="Order reference" error={errors.reference}>{(p) => <Input {...p} name="reference" defaultValue={initialReference} placeholder="JM-2026-XXXXXXXX" autoComplete="off" className="num uppercase placeholder:normal-case" />}</Field>
         <Field label="Email used at checkout" error={errors.email}>{(p) => <Input {...p} name="email" type="email" autoComplete="email" placeholder="you@example.com" />}</Field>
         <Button type="submit" loading={busy} className="md:mt-[26px]"><PackageSearch className="size-4.5" />Track order</Button>

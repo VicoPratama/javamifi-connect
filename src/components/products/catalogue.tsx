@@ -63,8 +63,8 @@ export function Catalogue({ products, destinations, categories }: { products: Pr
   );
 
   return (
-    <div className="page grid items-start gap-10 py-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-14 lg:pb-24">
-      <aside aria-label="Filters" className="hidden lg:block">
+    <div className="page grid items-start gap-8 py-10 lg:grid-cols-[260px_minmax(0,1fr)] lg:py-14">
+      <aside aria-label="Filters" className="hidden rounded-xl border bg-surface p-6 lg:block">
         {panel}
         {active > 0 && <Button variant="soft" className="mt-2 w-full" onClick={reset}>Clear filters</Button>}
       </aside>
@@ -75,7 +75,7 @@ export function Catalogue({ products, destinations, categories }: { products: Pr
           <Select aria-label="Sort by" value={filters.sort} onChange={(e) => set({ sort: e.target.value === "popular" ? null : e.target.value })} className="w-full sm:w-52">{Object.entries(SORTS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
         </div>
         <p role="status" className="mb-4 text-sm text-fg-2">{plural(shown.length, "plan")}</p>
-        {shown.length ? <div className="border-t-2 border-fg">{shown.map((p) => <ProductCard key={p.id} product={p} />)}</div> : (
+        {shown.length ? <div className="grid gap-6 sm:grid-cols-2">{shown.map((p) => <ProductCard key={p.id} product={p} />)}</div> : (
           <Empty icon={SearchX} title="No plans match these filters" text="Remove a filter, or let the travel assistant suggest something close."><Button onClick={reset}>Clear filters</Button></Empty>
         )}
       </div>

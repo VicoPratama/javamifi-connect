@@ -66,3 +66,21 @@ test("works by touch on a phone", async ({ browser }) => {
   await expect(page.getByTestId("map-panel").getByRole("heading")).toHaveText("Thailand");
   await context.close();
 });
+test("every region view keeps its destinations inside the frame", async ({ page }) => {
+  await toMap(page);
+  const { data } = await (await page.request.get("/api/destinations")).json();
+  const list = (data.destinations ?? data) as { code: string; region: string }[];
+  for (const region of ["Asia", "Europe", "Americas", "Oceania", "Middle East"]) {
+    const codes = list.filter((d) => d.region === region).map((d) => d.code);
+    expect(codes.length, region).toBeGreaterThan(0);
+    await page.getByRole("button", { name: new RegExp(`^${region}`) }).click();
+    await expect.poll(() => page.evaluate((all) => {
+      const frame = document.querySelector('[data-testid="world-map"]')!.getBoundingClientRect();
+      return all.filter((code) => {
+        const box = document.querySelector(`[data-code="${code}"]`)!.getBoundingClientRect();
+        const x = box.x + box.width / 2, y = box.y + box.height / 2;
+        return x < frame.left || x > frame.right || y < frame.top || y > frame.bottom;
+      });
+    }, codes), region).toEqual([]);
+  }
+});

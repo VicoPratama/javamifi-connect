@@ -14,8 +14,8 @@ export function PlansByCategory({ products, destination }: { products: Product[]
   const categories = [...new Map(sorted.map((p) => [p.categorySlug, p.categoryName]))];
   const shown = category === "all" ? sorted : sorted.filter((p) => p.categorySlug === category);
   return (
-    <section aria-labelledby="plans" className="scroll-mt-20 pt-12 lg:pt-16">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <section aria-labelledby="plans" className="mt-16">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
         <h2 id="plans" className="text-h-lg font-bold">Plans for {destination}</h2>
         {categories.length > 1 && (
           <div className="-mx-4 max-w-[100vw] overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:px-0">
@@ -23,7 +23,7 @@ export function PlansByCategory({ products, destination }: { products: Product[]
           </div>
         )}
       </div>
-      <div className="border-t-2 border-fg">{shown.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{shown.map((p) => <ProductCard key={p.id} product={p} />)}</div>
     </section>
   );
 }

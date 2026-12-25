@@ -22,9 +22,9 @@ interface Account { label: string; href: string }
 export function CartLink() {
   const { count, ready } = useCart();
   return (
-    <Link href="/cart" aria-label={ready && count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"} className="relative grid size-10 shrink-0 place-items-center rounded-md text-fg transition-colors hover:bg-surface-2">
+    <Link href="/cart" aria-label={ready && count ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"} className="relative grid size-10 shrink-0 place-items-center rounded-md bg-surface-2 text-fg transition-colors hover:bg-surface-3">
       <ShoppingBag className="size-5" aria-hidden />
-      {ready && count > 0 && <span data-testid="cart-count" className="num absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-yellow px-1 text-[11px] font-bold text-navy">{count}</span>}
+      {ready && count > 0 && <span data-testid="cart-count" className="num absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-yellow px-1 text-[11px] font-bold text-navy">{count}</span>}
     </Link>
   );
 }
@@ -37,20 +37,20 @@ export function SiteHeader({ account }: { account: Account }) {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-surface">
-      <div className="page flex h-16 items-center justify-between gap-4 lg:h-18">
+      <div className="page flex h-18 items-center justify-between gap-4 lg:h-20">
         <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-7 self-stretch lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => (
             <Link key={item.label} href={item.href} aria-current={active(item) ? "page" : undefined}
-              className={cn("flex items-center self-stretch border-b-3 border-transparent pt-[3px] text-[15px] font-medium text-fg transition-colors hover:text-link", active(item) && "border-yellow")}>
+              className={cn("rounded-md px-3 py-2 text-sm font-semibold text-fg-2 transition-colors hover:text-fg", active(item) && "text-link hover:text-link")}>
               {item.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-1.5">
-          <ThemeToggle className="hidden sm:grid" />
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <ThemeToggle className="hidden sm:flex" />
           <CartLink />
-          <Link href={account.href} className="hidden px-3 py-2 text-[15px] font-medium text-fg hover:text-link lg:block">{account.label}</Link>
+          <Link href={account.href} className="hidden rounded-md px-2 py-2 text-sm font-semibold text-fg-2 hover:text-fg lg:block">{account.label}</Link>
           <Button asChild className="hidden lg:inline-flex"><Link href="/products">Explore Plans</Link></Button>
           <Button variant="soft" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="size-5" /></Button>
         </div>

@@ -42,7 +42,7 @@ export function AdminShell({ email, children }: { email: string; children: React
         <div className="mt-8 border-t border-white/10 px-3 pt-4 text-sm text-ice"><p className="truncate font-semibold text-white">{email}</p><p className="text-[13px]">Administrator</p></div>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-surface px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-surface/95 px-4 sm:px-6">
           <div className="flex items-center gap-3 lg:invisible"><Button variant="soft" size="icon" aria-label="Open menu" onClick={() => setOpen(true)}><Menu className="size-5" /></Button><Logo href="/admin" className="max-sm:hidden" /></div>
           <div className="flex items-center gap-2 sm:gap-3">
             <Button asChild variant="ghost" size="sm"><Link href="/"><ExternalLink className="size-4" />View store</Link></Button>

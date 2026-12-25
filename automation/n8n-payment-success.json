@@ -1,0 +1,375 @@
+{
+  "name": "JavaMifi: payment succeeded",
+  "nodes": [
+    {
+      "id": "ps-01",
+      "name": "Setup notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -60
+      ],
+      "parameters": {
+        "width": 360,
+        "height": 420,
+        "content": "## JavaMifi: payment succeeded\n\n1. Create a **Header Auth** credential. Name: `x-javamifi-secret`. Value: the same text as `N8N_WEBHOOK_SECRET` in the store.\n2. Select it in the first node.\n3. Publish the workflow.\n\n**Email is off.** To turn it on, set `emailEnabled` to true in *Workflow settings*, add an SMTP credential to the email node and enable that node.\n\nThe store marks an event as confirmed only when it receives `ok: true` with an `executionId`."
+      }
+    },
+    {
+      "id": "ps-02",
+      "name": "Receive event from store",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        120
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "javamifi-payment-success",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "javamifi-payment-success"
+    },
+    {
+      "id": "ps-03",
+      "name": "Workflow settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        120
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "emailEnabled",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "a2",
+              "name": "emailFrom",
+              "value": "JavaMifi Connect <no-reply@example.com>",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "event",
+              "value": "={{ $json.body }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ps-04",
+      "name": "Validate payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        120
+      ],
+      "parameters": {
+        "jsCode": "const { event, emailEnabled, emailFrom } = $input.first().json;\nconst order = event?.order ?? {};\nconst errors = [];\n\nif (event?.eventType !== 'payment.succeeded') errors.push('eventType must be payment.succeeded');\nif (!event?.eventId) errors.push('eventId is missing');\nif (!/^JM-[A-Z0-9-]{4,24}$/.test(order.reference ?? '')) errors.push('order.reference is not valid');\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(order.customerEmail ?? '')) errors.push('order.customerEmail is not valid');\nif (typeof order.total !== 'number' || order.total < 0) errors.push('order.total must be a number');\nif (!Array.isArray(order.items) || order.items.length === 0) errors.push('order.items is empty');\nif (order.paymentStatus !== 'paid') errors.push('order.paymentStatus must be paid');\nif (!order.transactionRef) errors.push('order.transactionRef is missing');\nreturn [{ json: { valid: errors.length === 0, errors, event, emailEnabled, emailFrom } }];"
+      }
+    },
+    {
+      "id": "ps-05",
+      "name": "Payload valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ps-06",
+      "name": "Prepare fulfilment task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        20
+      ],
+      "parameters": {
+        "jsCode": "const { event, emailEnabled, emailFrom } = $input.first().json;\nconst { order } = event;\nconst items = order.items.map((i) => `${i.quantity} x ${i.name}, ${i.dataGb === null ? 'Unlimited' : i.dataGb + ' GB'}, ${i.validityDays} days`);\nconst actions = [...new Set(order.items.map((i) => (i.category === 'esim' ? 'Prepare eSIM QR code' : 'Prepare pickup or shipment')))];\n\nreturn [{ json: {\n  emailEnabled, emailFrom,\n  reference: order.reference,\n  customerEmail: order.customerEmail,\n  customerName: order.customerName,\n  items,\n  actions,\n  simulatedPayment: event.simulatedPayment === true,\n  total: order.total.toFixed(2),\n  summary: `${order.reference} is paid${event.simulatedPayment ? ' (simulated)' : ''}. Next: ${actions.join(', ')}.`,\n} }];"
+      }
+    },
+    {
+      "id": "ps-07",
+      "name": "Reject invalid payload",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        260
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, executionId: $execution.id, error: 'Invalid payload: ' + $json.errors.join('; ') }) }}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    },
+    {
+      "id": "ps-08",
+      "name": "Email enabled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        20
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.emailEnabled }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ps-09",
+      "name": "Email the customer",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        -100
+      ],
+      "parameters": {
+        "fromEmail": "={{ $json.emailFrom }}",
+        "toEmail": "={{ $json.customerEmail }}",
+        "subject": "=Payment confirmed for {{ $json.reference }}",
+        "emailFormat": "text",
+        "text": "=Hello {{ $json.customerName }},\n\nYour payment for order {{ $json.reference }} is confirmed.\n\n{{ $json.items.join('\\n') }}\n\nTotal: USD {{ $json.total }}\n\nTrack your order and find the activation steps on our Track Order page.\n\nJavaMifi Connect",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "disabled": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "ps-10",
+      "name": "Record result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        20
+      ],
+      "parameters": {
+        "jsCode": "// Kept in the execution log and returned to the store.\nconst task = $('Prepare fulfilment task').first().json;\nreturn [{ json: {\n  ok: true,\n  workflow: $workflow.name,\n  executionId: $execution.id,\n  processedAt: new Date().toISOString(),\n  reference: task.reference,\n  // \"sent\" is reported only when the email switch is on and the node ran without an error.\n  email: task.emailEnabled ? 'sent' : 'skipped (email is off)',\n  summary: task.summary,\n} }];"
+      }
+    },
+    {
+      "id": "ps-11",
+      "name": "Confirm to store",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1780,
+        20
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "ps-12",
+      "name": "Report email failure",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        -180
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, executionId: $execution.id, error: 'The email could not be sent.' }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receive event from store": {
+      "main": [
+        [
+          {
+            "node": "Workflow settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow settings": {
+      "main": [
+        [
+          {
+            "node": "Validate payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate payload": {
+      "main": [
+        [
+          {
+            "node": "Payload valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payload valid?": {
+      "main": [
+        [
+          {
+            "node": "Prepare fulfilment task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject invalid payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare fulfilment task": {
+      "main": [
+        [
+          {
+            "node": "Email enabled?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email enabled?": {
+      "main": [
+        [
+          {
+            "node": "Email the customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Record result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email the customer": {
+      "main": [
+        [
+          {
+            "node": "Record result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report email failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record result": {
+      "main": [
+        [
+          {
+            "node": "Confirm to store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

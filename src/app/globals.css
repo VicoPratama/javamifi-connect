@@ -1,0 +1,192 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Values come from the supplied design references. Components use tokens only. */
+:root {
+  --canvas: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #ebf2fa;
+  --surface-3: #dcebfa;
+  --field: #ffffff;
+  --line: #dfe6ef;
+  --line-strong: #b9c7d8;
+  --fg: #14243b;
+  --fg-2: #4b5b73;
+  --fg-3: #5c6b81;
+  --primary: #1768b5;
+  --primary-hover: #104c91;
+  --primary-soft: #dcebfa;
+  --on-primary-soft: #104c91;
+  --link: #1768b5;
+  --ring: #1768b5;
+  --success: #05875f;
+  --success-soft: #d1fae5;
+  --on-success-soft: #065f46;
+  --warning: #b36205;
+  --warning-soft: #fef3c7;
+  --on-warning-soft: #92400e;
+  --danger: #ba1a1a;
+  --danger-soft: #ffdad6;
+  --on-danger-soft: #93000a;
+  --map-sea: #eaf3fc;
+  --map-land: #c3d9ef;
+  --map-land-live: #6ba3da;
+  --map-border: #f7fbff;
+  --map-grid: #d5e5f5;
+  --map-node: #1768b5;
+  --map-route: #1768b5;
+  --map-label: #14243b;
+  --chart-1: #1768b5;
+  --chart-2: #e0a800;
+  --chart-3: #00909f;
+  --shadow: 215 45% 25%;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0b1220;
+  --surface: #101b2d;
+  --surface-2: #15243a;
+  --surface-3: #192b43;
+  --field: #101c2e;
+  --line: #263852;
+  --line-strong: #354b68;
+  --fg: #f5f7fb;
+  --fg-2: #b4c1d3;
+  --fg-3: #8797ad;
+  --primary: #1768b5;
+  --primary-hover: #2478c8;
+  --primary-soft: #173760;
+  --on-primary-soft: #dcebfa;
+  --link: #60a5e8;
+  --ring: #5b9df0;
+  --success: #35b987;
+  --success-soft: #0d3b2e;
+  --on-success-soft: #6ee7b7;
+  --warning: #ffc45c;
+  --warning-soft: #3d2b0d;
+  --on-warning-soft: #ffe08a;
+  --danger: #f07878;
+  --danger-soft: #4a1c1c;
+  --on-danger-soft: #ffdad6;
+  --map-sea: #0d1829;
+  --map-land: #1b3252;
+  --map-land-live: #1f5da3;
+  --map-border: #0d1829;
+  --map-grid: #16273f;
+  --map-node: #5b9df0;
+  --map-route: #5b9df0;
+  --map-label: #f5f7fb;
+  --chart-1: #4a93e0;
+  --chart-2: #b98a12;
+  --chart-3: #1fa9b8;
+  --shadow: 220 60% 3%;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-field: var(--field);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary-soft: var(--on-primary-soft);
+  --color-link: var(--link);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-on-success-soft: var(--on-success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-on-warning-soft: var(--on-warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-on-danger-soft: var(--on-danger-soft);
+  /* Brand constants, identical in both themes */
+  --color-navy: #14243b;
+  --color-deep: #104c91;
+  --color-brand: #1768b5;
+  --color-yellow: #ffc928;
+  --color-ice: #dcebfa;
+
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-instrument), sans-serif;
+  --font-mono: var(--font-redhat), ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.5rem;
+  --text-h-sm: 1.25rem;
+  --text-h-sm--line-height: 1.625rem;
+  --text-h-md: 1.5rem;
+  --text-h-md--line-height: 1.9rem;
+  --text-h-lg: 2rem;
+  --text-h-lg--line-height: 2.4rem;
+  --text-display-md: 2.5rem;
+  --text-display-md--line-height: 2.875rem;
+  --text-display-lg: 3.25rem;
+  --text-display-lg--line-height: 3.6rem;
+  --text-display-xl: 5.25rem;
+  --text-display-xl--line-height: 5.375rem;
+
+  --shadow-card: 0 1px 2px hsl(var(--shadow) / 0.06), 0 2px 8px hsl(var(--shadow) / 0.04);
+  --shadow-lift: 0 4px 10px hsl(var(--shadow) / 0.08), 0 18px 40px -12px hsl(var(--shadow) / 0.28);
+
+  --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0, 0, 1) both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+  --animate-fade: fade 0.18s ease-out both;
+  @keyframes fade { from { opacity: 0; } }
+  --animate-dash: dash 3.2s linear infinite;
+  @keyframes dash { to { stroke-dashoffset: -40; } }
+  --animate-beacon: beacon 2.6s ease-in-out infinite;
+  @keyframes beacon {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.7); opacity: 0.08; }
+  }
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--canvas); color: var(--fg); font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.02em; }
+  p { text-wrap: pretty; }
+  button, [role="button"], label[for], select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  ::selection { background: #ffc928; color: #14243b; }
+  input[type="range"] { accent-color: var(--primary); }
+}
+
+@utility page {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 1.5rem);
+}
+@utility num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+@utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+/* Focus ring for controls that sit on navy, blue or photography in both themes */
+@utility on-dark { &:focus-visible { outline-color: #ffc928; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
